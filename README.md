@@ -48,6 +48,10 @@ and centers with Apside alone.
 
 Pure `core`-only builds use `--no-default-features`. Combine with `--features alloc` and/or `--features serde` as needed.
 
+## Portability
+
+See the [consumer and target matrix](https://github.com/Siderust/apside/tree/main/portability) for host and bare-metal checks.
+
 ## License
 
 AGPL-3.0-only.
