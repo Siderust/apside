@@ -1,10 +1,10 @@
 //! Regression tests for conic geometry projection and canonical anomalies.
-use affn::qtty::{
+use affn::{conic::ConicKind, frames::ReferenceFrame};
+use apside::qtty::{
     angular::{Radian, Radians},
     length::Kilometers,
 };
-use affn::{conic::ConicKind, frames::ReferenceFrame};
-use keplerian::{
+use apside::{
     anomaly::{eccentric_from_true, true_from_eccentric, EccentricAnomaly},
     elements::KeplerianElements,
     Eccentricity,
@@ -112,7 +112,7 @@ fn cartesian_rotation_matches_independent_classical_reference() {
         )
         .unwrap();
         let state = elements
-            .try_to_cartesian::<TestCenter>(affn::qtty::dynamics::GravitationalParameter::new(MU))
+            .try_to_cartesian::<TestCenter>(apside::qtty::dynamics::GravitationalParameter::new(MU))
             .unwrap();
 
         let p = a * (1.0 - e * e);

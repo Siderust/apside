@@ -8,8 +8,8 @@
 //! solving, Keplerian elements, Lambert transfers, and transfer invariants.
 //!
 //! ## Technical scope
-//! Public APIs use `affn` geometry and `affn::qtty` quantities for
-//! domain-agnostic orbital dynamics.
+//! Public APIs use [`affn`] geometry and [`qtty`] quantities for orbital
+//! dynamics.
 //!
 //! ## References
 //! - Battin, R. H. (1999). *An Introduction to the Mathematics and Methods of
@@ -41,3 +41,8 @@ mod vec3;
 
 pub use eccentricity::Eccentricity;
 pub use error::KeplerError;
+
+/// The quantity and unit types shared by Apside and Affn.
+///
+/// Import these types through `apside::qtty` when calling Apside APIs.
+pub use affn::qtty;

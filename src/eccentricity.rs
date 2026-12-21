@@ -56,7 +56,7 @@ pub enum EccentricityError {
 /// # Examples
 ///
 /// ```
-/// use keplerian::Eccentricity;
+/// use apside::Eccentricity;
 /// let e = Eccentricity::new(0.3).unwrap();
 /// assert!(e.is_elliptic());
 /// assert!(!e.is_hyperbolic());
@@ -71,7 +71,7 @@ impl Eccentricity {
     /// # Examples
     ///
     /// ```
-    /// use keplerian::Eccentricity;
+    /// use apside::Eccentricity;
     /// assert!(Eccentricity::new(0.5).is_some());
     /// assert!(Eccentricity::new(-0.1).is_none());
     /// ```
@@ -90,7 +90,7 @@ impl Eccentricity {
     /// # Examples
     ///
     /// ```
-    /// use keplerian::eccentricity::{Eccentricity, EccentricityError};
+    /// use apside::eccentricity::{Eccentricity, EccentricityError};
     /// assert!(Eccentricity::try_new(0.5).is_ok());
     /// assert!(matches!(Eccentricity::try_new(-0.1), Err(EccentricityError::Negative(_))));
     /// ```
@@ -113,7 +113,7 @@ impl Eccentricity {
     /// # Examples
     ///
     /// ```
-    /// use keplerian::eccentricity::{Eccentricity, EccentricityError};
+    /// use apside::eccentricity::{Eccentricity, EccentricityError};
     /// assert!(Eccentricity::new_elliptic(0.5).is_ok());
     /// assert!(matches!(Eccentricity::new_elliptic(1.5), Err(EccentricityError::NotElliptic(_))));
     /// ```
@@ -134,7 +134,7 @@ impl Eccentricity {
     /// # Examples
     ///
     /// ```
-    /// use keplerian::eccentricity::{Eccentricity, EccentricityError};
+    /// use apside::eccentricity::{Eccentricity, EccentricityError};
     /// assert!(Eccentricity::new_hyperbolic(1.5).is_ok());
     /// assert!(matches!(Eccentricity::new_hyperbolic(0.5), Err(EccentricityError::NotHyperbolic(_))));
     /// ```
@@ -151,7 +151,7 @@ impl Eccentricity {
     /// # Examples
     ///
     /// ```
-    /// use keplerian::eccentricity::Eccentricity;
+    /// use apside::eccentricity::Eccentricity;
     /// assert_eq!(Eccentricity::parabolic().value(), 1.0);
     /// ```
     #[must_use]
@@ -164,7 +164,7 @@ impl Eccentricity {
     /// # Examples
     ///
     /// ```
-    /// use keplerian::Eccentricity;
+    /// use apside::Eccentricity;
     /// let e = Eccentricity::new_unchecked(0.7);
     /// assert_eq!(e.value(), 0.7);
     /// ```
@@ -178,7 +178,7 @@ impl Eccentricity {
     /// # Examples
     ///
     /// ```
-    /// use keplerian::Eccentricity;
+    /// use apside::Eccentricity;
     /// assert_eq!(Eccentricity::new_unchecked(0.1).value(), 0.1);
     /// ```
     #[must_use]
@@ -194,7 +194,7 @@ impl Eccentricity {
     /// # Examples
     ///
     /// ```
-    /// use keplerian::eccentricity::{ConicRegime, Eccentricity};
+    /// use apside::eccentricity::{ConicRegime, Eccentricity};
     /// assert_eq!(Eccentricity::new_unchecked(0.5).classify(1e-10), ConicRegime::Elliptic);
     /// assert_eq!(Eccentricity::new_unchecked(1.0).classify(1e-10), ConicRegime::Parabolic);
     /// assert_eq!(Eccentricity::new_unchecked(1.5).classify(1e-10), ConicRegime::Hyperbolic);
@@ -215,7 +215,7 @@ impl Eccentricity {
     /// # Examples
     ///
     /// ```
-    /// use keplerian::Eccentricity;
+    /// use apside::Eccentricity;
     /// assert!(Eccentricity::new_unchecked(0.5).is_elliptic());
     /// assert!(!Eccentricity::new_unchecked(1.5).is_elliptic());
     /// ```
@@ -229,7 +229,7 @@ impl Eccentricity {
     /// # Examples
     ///
     /// ```
-    /// use keplerian::Eccentricity;
+    /// use apside::Eccentricity;
     /// assert!(Eccentricity::new_unchecked(1.0).is_parabolic(1e-10));
     /// ```
     #[must_use]
@@ -242,7 +242,7 @@ impl Eccentricity {
     /// # Examples
     ///
     /// ```
-    /// use keplerian::Eccentricity;
+    /// use apside::Eccentricity;
     /// assert!(Eccentricity::new_unchecked(1.5).is_hyperbolic());
     /// ```
     #[must_use]

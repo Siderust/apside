@@ -21,17 +21,17 @@
 use core::f64::consts::PI;
 use core::marker::PhantomData;
 
+use crate::qtty::angular::Degree;
+use crate::qtty::angular::Radians;
+use crate::qtty::dynamics::{GravitationalParameter, KmPerSecond};
+use crate::qtty::length::{Kilometer, Kilometers};
+#[cfg(not(feature = "std"))]
+use crate::qtty::{Real, Transcendental};
 use affn::cartesian::{Position, Velocity};
 use affn::centers::ReferenceCenter;
 use affn::conic::{ConicOrientation, ConicValidationError, OrientedConic, SemiMajorAxisParam};
 use affn::frames::ReferenceFrame;
 use affn::ops::Rotation3;
-use affn::qtty::angular::Degree;
-use affn::qtty::angular::Radians;
-use affn::qtty::dynamics::{GravitationalParameter, KmPerSecond};
-use affn::qtty::length::{Kilometer, Kilometers};
-#[cfg(not(feature = "std"))]
-use affn::qtty::{Real, Transcendental};
 
 use crate::anomaly::wrap_two_pi_raw;
 use crate::eccentricity::Eccentricity;
@@ -102,10 +102,10 @@ impl<F: ReferenceFrame> KeplerianElements<F> {
     /// # Examples
     ///
     /// ```
-    /// use keplerian::elements::KeplerianElements;
-    /// use keplerian::Eccentricity;
-    /// use affn::qtty::angular::Radians;
-    /// use affn::qtty::length::Kilometers;
+    /// use apside::elements::KeplerianElements;
+    /// use apside::Eccentricity;
+    /// use apside::qtty::angular::Radians;
+    /// use apside::qtty::length::Kilometers;
     ///
     /// #[derive(Debug, Clone, Copy)] struct F; impl affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
     ///
@@ -161,7 +161,7 @@ impl<F: ReferenceFrame> KeplerianElements<F> {
     /// Projects into affn geometry without storing a second copy of the elements.
     ///
     /// Affn uses a positive semi-major-axis magnitude for both conic families;
-    /// keplerian uses a negative signed axis for hyperbolas. Affn rejects exactly
+    /// Apside uses a negative signed axis for hyperbolas. Affn rejects exactly
     /// parabolic shapes, zero axes and non-finite geometry. Its exact `e == 1`
     /// classification intentionally differs from [`Self::conic_kind`]'s tolerance.
     /// Public mutable fields are revalidated by affn here.
@@ -209,11 +209,11 @@ impl<F: ReferenceFrame> KeplerianElements<F> {
     /// # Examples
     ///
     /// ```
-    /// use keplerian::elements::KeplerianElements;
-    /// use keplerian::Eccentricity;
-    /// use affn::qtty::angular::Radians;
-    /// use affn::qtty::length::Kilometers;
-    /// use affn::qtty::dynamics::GravitationalParameter;
+    /// use apside::elements::KeplerianElements;
+    /// use apside::Eccentricity;
+    /// use apside::qtty::angular::Radians;
+    /// use apside::qtty::length::Kilometers;
+    /// use apside::qtty::dynamics::GravitationalParameter;
     ///
     /// #[derive(Debug, Clone, Copy)] struct C; impl affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
     /// #[derive(Debug, Clone, Copy)] struct F; impl affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
@@ -278,12 +278,12 @@ impl<F: ReferenceFrame> KeplerianElements<F> {
     /// # Examples
     ///
     /// ```
-    /// use keplerian::elements::KeplerianElements;
-    /// use keplerian::state::CartesianState;
-    /// use keplerian::Eccentricity;
-    /// use affn::qtty::angular::Radians;
-    /// use affn::qtty::length::Kilometers;
-    /// use affn::qtty::dynamics::GravitationalParameter;
+    /// use apside::elements::KeplerianElements;
+    /// use apside::state::CartesianState;
+    /// use apside::Eccentricity;
+    /// use apside::qtty::angular::Radians;
+    /// use apside::qtty::length::Kilometers;
+    /// use apside::qtty::dynamics::GravitationalParameter;
     /// use affn::cartesian::{Position, Velocity};
     ///
     /// #[derive(Debug, Clone, Copy)] struct C; impl affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }

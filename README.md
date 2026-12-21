@@ -1,13 +1,11 @@
-# keplerian
+# Apside
 
-[![Crates.io](https://img.shields.io/crates/v/keplerian)](https://crates.io/crates/keplerian)
-[![docs.rs](https://img.shields.io/docsrs/keplerian)](https://docs.rs/keplerian)
-[![CI](https://github.com/Siderust/keplerian/actions/workflows/ci.yml/badge.svg)](https://github.com/Siderust/keplerian/actions/workflows/ci.yml)
-[![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](https://github.com/Siderust/keplerian/blob/main/LICENSE)
+[![CI](https://github.com/Siderust/apside/actions/workflows/ci.yml/badge.svg)](https://github.com/Siderust/apside/actions/workflows/ci.yml)
+[![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](https://github.com/Siderust/apside/blob/main/LICENSE)
 
 Domain-agnostic Keplerian dynamics in Rust: typed anomaly solvers,
 classical elements, two-body propagation, Lambert transfers, and
-transfer/search helpers built on [`affn`] geometry and [`affn::qtty`] quantities.
+transfer and search helpers.
 
 ## Scope
 
@@ -30,10 +28,11 @@ Out of scope:
 
 ## Crate boundary
 
-Keplerian uses [`affn`] for typed geometry, frames, and centers. Use
-[`affn::qtty`] for quantities passed to its APIs so they share Affn's unit
-types. If you declare these dependencies directly, use Affn 0.13 and a
-compatible qtty 0.10 release.
+Apside uses [`affn`] for typed geometry, frames, and centers. Import units
+and quantities through `apside::qtty` to use the same types as Apside and
+Affn. For example, `apside::qtty::Second` represents an elapsed duration and
+`apside::qtty::dynamics::GravitationalParameter` represents the central
+body's gravitational parameter.
 
 ## Features
 
@@ -50,4 +49,3 @@ Pure `core`-only builds use `--no-default-features`. Combine with `--features al
 AGPL-3.0-only.
 
 [`affn`]: https://crates.io/crates/affn
-[`affn::qtty`]: https://docs.rs/affn/0.13.0/affn/#units-via-qtty

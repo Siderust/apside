@@ -3,10 +3,10 @@
 
 use affn::cartesian::Position;
 use affn::frames::ICRS;
-use affn::qtty::dynamics::GravitationalParameter;
-use affn::qtty::length::Kilometer;
-use affn::qtty::Second;
-use keplerian::lambert::{lambert, LambertBranch};
+use apside::lambert::{lambert, LambertBranch};
+use apside::qtty::dynamics::GravitationalParameter;
+use apside::qtty::length::Kilometer;
+use apside::qtty::Second;
 
 const AU_KM: f64 = 1.495_978_707e8;
 const MU_SUN: f64 = 1.327_124_400_18e11;

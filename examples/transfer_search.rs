@@ -5,11 +5,11 @@
 use affn::cartesian::Position;
 use affn::centers::ReferenceCenter;
 use affn::frames::ReferenceFrame;
-use affn::qtty::dynamics::GravitationalParameter;
-use affn::qtty::length::Kilometer;
-use affn::qtty::Second;
-use keplerian::lambert::LambertBranch;
-use keplerian::search::{lambert_search, CellOutcome, SearchGrid, TrajectoryProvider};
+use apside::lambert::LambertBranch;
+use apside::qtty::dynamics::GravitationalParameter;
+use apside::qtty::length::Kilometer;
+use apside::qtty::Second;
+use apside::search::{lambert_search, CellOutcome, SearchGrid, TrajectoryProvider};
 
 #[derive(Debug, Copy, Clone)]
 struct Center;

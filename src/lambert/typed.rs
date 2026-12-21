@@ -5,19 +5,19 @@
 //! positions in a fixed frame and central field.
 //!
 //! ## Technical scope
-//! Public functions consume typed `affn` positions, typed `affn::qtty::Second` time
+//! Public functions consume typed `affn` positions, [`Second`](crate::qtty::Second) time
 //! of flight, and a typed gravitational parameter. The raw numeric backend is
 //! kept crate-private.
 //!
 //! ## References
 //! - Izzo, D. (2014). *Revisiting Lambert's Problem*.
 
+use crate::qtty::dynamics::{GravitationalParameter, KmPerSecond};
+use crate::qtty::length::Kilometer;
+use crate::qtty::Second;
 use affn::cartesian::{Position, Velocity};
 use affn::centers::ReferenceCenter;
 use affn::frames::ReferenceFrame;
-use affn::qtty::dynamics::{GravitationalParameter, KmPerSecond};
-use affn::qtty::length::Kilometer;
-use affn::qtty::Second;
 
 use super::error::LambertError;
 use super::izzo::{
@@ -47,10 +47,10 @@ pub struct TypedLambertSolution<F: ReferenceFrame> {
 /// # Examples
 ///
 /// ```
-/// use keplerian::lambert::{lambert, LambertBranch};
-/// use affn::qtty::dynamics::GravitationalParameter;
-/// use affn::qtty::Second;
-/// use affn::qtty::length::Kilometer;
+/// use apside::lambert::{lambert, LambertBranch};
+/// use apside::qtty::dynamics::GravitationalParameter;
+/// use apside::qtty::Second;
+/// use apside::qtty::length::Kilometer;
 /// use affn::cartesian::Position;
 ///
 /// #[derive(Debug, Clone, Copy)] struct C; impl affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
@@ -103,10 +103,10 @@ where
 /// # Examples
 ///
 /// ```
-/// use keplerian::lambert::{lambert_n_rev, LambertBranch, NRevBranch};
-/// use affn::qtty::dynamics::GravitationalParameter;
-/// use affn::qtty::Second;
-/// use affn::qtty::length::Kilometer;
+/// use apside::lambert::{lambert_n_rev, LambertBranch, NRevBranch};
+/// use apside::qtty::dynamics::GravitationalParameter;
+/// use apside::qtty::Second;
+/// use apside::qtty::length::Kilometer;
 /// use affn::cartesian::Position;
 ///
 /// #[derive(Debug, Clone, Copy)] struct C; impl affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }

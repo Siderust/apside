@@ -1,12 +1,11 @@
 [package]
-name = "keplerian"
+name = "apside"
 version = "0.5.2"
 edition = "2021"
 authors = ["VPRamon <vallespuigramon@gmail.com>"]
 description = "Domain-agnostic Keplerian dynamics: typed anomaly solvers, elements, propagation, Lambert, and transfer search."
 license = "AGPL-3.0-only"
-readme = "README.md"
-repository = "https://github.com/Siderust/keplerian"
+repository = "https://github.com/Siderust/apside"
 keywords = ["kepler", "orbital-mechanics", "lambert", "astrodynamics"]
 categories = ["science", "mathematics", "aerospace", "no-std"]
 
@@ -18,7 +17,7 @@ serde = ["dep:serde", "alloc", "affn/serde"]
 
 [dependencies]
 affn = { version = "0.13", default-features = false, features = ["astro"] }
-# Use affn::qtty for all quantity types. This entry enables satellite aliases.
+# Enable the orbital dynamics aliases in Affn's qtty re-export.
 qtty = { version = "0.10", default-features = false, features = ["satellite"] }
 thiserror = { version = "2", default-features = false }
 serde = { version = "1.0", default-features = false, features = ["derive", "alloc"], optional = true }
