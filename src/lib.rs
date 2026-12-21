@@ -27,6 +27,7 @@ extern crate alloc;
 pub mod anomaly;
 pub mod eccentricity;
 pub mod elements;
+pub mod equinoctial;
 pub mod error;
 pub mod lambert;
 #[cfg(feature = "maneuvers")]

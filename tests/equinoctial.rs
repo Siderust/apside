@@ -1,0 +1,106 @@
+//! Analytical limits and Cartesian closure for equinoctial coordinates.
+use apside::{
+    affn::{
+        cartesian::{Position, Velocity},
+        frames::ICRS,
+    },
+    equinoctial::{ElementError, Equinoctial},
+    qtty::{angular::Radians, dynamics::GravitationalParameter, length::Kilometers},
+    state::CartesianState,
+};
+use core::f64::consts::{PI, TAU};
+type Orbit = Equinoctial<(), ICRS>;
+const MU: GravitationalParameter = GravitationalParameter::new(398600.4418);
+fn orbit(e: [f64; 2], i: [f64; 2], angle: f64) -> Result<Orbit, ElementError> {
+    Orbit::new(Kilometers::new(7000.), e, i, Radians::new(angle), MU)
+}
+#[test]
+fn circular_and_equatorial_limits() {
+    let circular = orbit([0.; 2], [0.; 2], -TAU - PI / 2.).unwrap();
+    assert_eq!(circular.longitude().value(), 1.5 * PI);
+    let s = circular.to_cartesian().unwrap();
+    assert!((s.position.y().value() + 7000.).abs() < 1e-9);
+    assert!((s.velocity.x().value() - (MU.value() / 7000.).sqrt()).abs() < 1e-12);
+    for e in [[0.; 2], [1e-14, 0.], [0.2, -0.4]] {
+        for i in [[0.; 2], [1e-14, 0.], [0.5, -0.2], [1.2, 0.3]] {
+            let initial = orbit(e, i, 1.3).unwrap().to_cartesian().unwrap();
+            let recovered = Orbit::from_cartesian(&initial, MU).unwrap();
+            assert!((recovered.semi_major_axis().value() - 7000.).abs() < 1e-8);
+            for j in 0..2 {
+                assert!((recovered.eccentricity()[j] - e[j]).abs() < 1e-13);
+                assert!((recovered.inclination()[j] - i[j]).abs() < 1e-13);
+            }
+            let result = recovered.to_cartesian().unwrap();
+            for j in 0..3 {
+                assert!(
+                    (initial.position.as_array()[j] - result.position.as_array()[j])
+                        .value()
+                        .abs()
+                        < 1e-8
+                );
+                assert!(
+                    (initial.velocity.as_array()[j] - result.velocity.as_array()[j])
+                        .value()
+                        .abs()
+                        < 1e-11
+                );
+            }
+        }
+    }
+}
+#[test]
+fn rejects_invalid_inputs() {
+    assert!(orbit([1., 0.], [0.; 2], 0.).is_err());
+    assert!(orbit([0.; 2], [2e6, 0.], 0.).is_err());
+    assert!(orbit([0.; 2], [0.; 2], f64::NAN).is_err());
+    for (x, y) in [
+        (0., 1.),
+        (7000., 0.),
+        (7000., -7.),
+        (7000., 15.),
+        (7000., f64::NAN),
+    ] {
+        let state = CartesianState::new(Position::new(x, 0., 0.), Velocity::new(0., y, 0.));
+        assert!(Orbit::from_cartesian(&state, MU).is_err());
+    }
+}
+
+#[test]
+fn inclined_ellipse_matches_classical_rotation() {
+    use apside::{elements::KeplerianElements, Eccentricity};
+    let (node, periapsis, anomaly, inclination) = (0.7_f64, -0.3_f64, 1.8_f64, 0.9_f64);
+    let classical = KeplerianElements::<ICRS>::new(
+        Kilometers::new(7000.),
+        Eccentricity::new(0.35).unwrap(),
+        Radians::new(inclination),
+        Radians::new(node),
+        Radians::new(periapsis),
+        Radians::new(anomaly),
+    )
+    .unwrap();
+    let reference = classical.try_to_cartesian::<()>(MU).unwrap();
+    let varpi = node + periapsis;
+    let tilt = (inclination / 2.).tan();
+    let expected = orbit(
+        [0.35 * varpi.cos(), 0.35 * varpi.sin()],
+        [tilt * node.cos(), tilt * node.sin()],
+        varpi + anomaly,
+    )
+    .unwrap()
+    .to_cartesian()
+    .unwrap();
+    for j in 0..3 {
+        assert!(
+            (reference.position.as_array()[j] - expected.position.as_array()[j])
+                .value()
+                .abs()
+                < 1e-8
+        );
+        assert!(
+            (reference.velocity.as_array()[j] - expected.velocity.as_array()[j])
+                .value()
+                .abs()
+                < 1e-11
+        );
+    }
+}

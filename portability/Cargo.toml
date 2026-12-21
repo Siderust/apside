@@ -1,0 +1,14 @@
+[workspace]
+
+[package]
+name = "apside-portability"
+edition = "2021"
+publish = false
+
+[dependencies]
+apside = { path = "..", default-features = false }
+
+[features]
+host = ["apside/std"]
+search = ["apside/alloc"]
+serde = ["apside/serde"]
