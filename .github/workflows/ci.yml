@@ -73,3 +73,15 @@ jobs:
           components: miri
       - uses: Swatinem/rust-cache@v2
       - run: cargo miri test --lib
+
+  portability:
+    name: Portable consumer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: thumbv7em-none-eabihf,riscv32imac-unknown-none-elf
+          components: rustfmt
+      - run: bash portability/check.sh
+      - run: cargo run --locked --no-default-features --features alloc --example transfer_search
