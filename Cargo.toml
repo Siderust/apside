@@ -10,8 +10,8 @@ keywords = ["kepler", "orbital-mechanics", "lambert", "astrodynamics"]
 categories = ["science", "mathematics", "aerospace", "no-std"]
 
 [features]
-default = ["std"]
 mean-state = ["alloc", "dep:tempoch-core"]
+default = ["std"]
 std = ["alloc", "affn/std", "proptest/default"]
 alloc = ["affn/alloc"]
 serde = ["dep:serde", "alloc", "affn/serde"]
@@ -29,12 +29,12 @@ serde = { version = "1.0", default-features = false, features = ["derive", "allo
 proptest = { version = "1.4", default-features = false, features = ["alloc", "no_std"] }
 
 [[example]]
-name = "mean_context"
-required-features = ["mean-state"]
-
-[[example]]
 name = "transfer_search"
 required-features = ["alloc"]
+
+[[example]]
+name = "mean_context"
+required-features = ["mean-state"]
 
 [lints.rust]
 unsafe_code = "forbid"
