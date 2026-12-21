@@ -3,7 +3,12 @@
 use apside::{
     affn::frames::ICRS,
     equinoctial::{Equinoctial, MeanLongitude},
-    qtty::{angular::Radians, dynamics::GravitationalParameter, length::Kilometers, Second},
+    qtty::{
+        angular::Radians,
+        dynamics::{GravitationalParameter, J2Coefficient},
+        length::Kilometers,
+        Second,
+    },
     semantics::{Mean, MeanContext, MeanTheory, Time, TT},
 };
 
@@ -13,7 +18,7 @@ struct ZonalTheory;
 #[derive(PartialEq)]
 struct ZonalConfig {
     mu: GravitationalParameter,
-    j2: f64,
+    j2: J2Coefficient,
     truncation: Expansion,
 }
 
@@ -30,7 +35,7 @@ impl MeanTheory for ZonalTheory {
 
     fn valid(elements: &Self::Coordinates, context: &MeanContext<Self>) -> bool {
         let config = &context.configuration;
-        config.mu == elements.mu() && config.j2.is_finite()
+        config.mu == elements.mu() && config.j2.value().is_finite()
     }
 
     fn compatible(stored: &ZonalConfig, requested: &ZonalConfig) -> bool {
@@ -48,28 +53,18 @@ fn main() {
         mu,
     )
     .unwrap();
-    let context = MeanContext::<ZonalTheory> {
+    let context = |eccentricity_order| MeanContext::<ZonalTheory> {
         epoch: Time::from_raw_j2000_seconds(Second::new(0.)).unwrap(),
         configuration: ZonalConfig {
             mu,
-            j2: 1.08263e-3,
+            j2: J2Coefficient::new(1.08263e-3),
             truncation: Expansion {
-                eccentricity_order: 4,
+                eccentricity_order,
                 inclination_order: 2,
             },
         },
     };
-    let state = Mean::new(elements, context).unwrap();
-    let requested = MeanContext::<ZonalTheory> {
-        epoch: state.context().epoch,
-        configuration: ZonalConfig {
-            mu,
-            j2: 1.08263e-3,
-            truncation: Expansion {
-                eccentricity_order: 6,
-                inclination_order: 2,
-            },
-        },
-    };
-    assert!(state.checked(&requested, &()).is_err());
+    let state = Mean::new(elements, context(4)).unwrap();
+    assert!(state.checked(&context(4), &()).is_ok());
+    assert!(state.checked(&context(6), &()).is_err());
 }

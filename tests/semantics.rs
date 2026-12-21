@@ -7,7 +7,12 @@ use apside::{
         frames::ICRS,
     },
     equinoctial::{Equinoctial, MeanLongitude},
-    qtty::{angular::Radians, dynamics::GravitationalParameter, length::Kilometers, Second},
+    qtty::{
+        angular::Radians,
+        dynamics::{GravitationalParameter, J2Coefficient},
+        length::Kilometers,
+        Second,
+    },
     semantics::{ContextError, Mean, MeanContext, MeanTheory, Time, TAI, TT},
     state::CartesianState,
 };
@@ -42,8 +47,13 @@ fn cartesian_origin_and_epoch_are_checked() {
         Position::new_with_params(height, 7000., 0., 0.),
         Velocity::new(0., 7.5, 0.),
     );
-    let context = |seconds| MeanContext::<CartesianTheory> {
-        epoch: Time::from_raw_j2000_seconds(Second::new(seconds)).unwrap(),
+    // One nanosecond is smaller than the spacing of f64 at this epoch.
+    let context = |offset| MeanContext::<CartesianTheory> {
+        epoch: Time::try_from_raw_j2000_seconds_split(
+            Second::new(800_000_000.),
+            Second::new(offset),
+        )
+        .unwrap(),
         configuration: GravitationalParameter::new(398600.4418),
     };
     let state = Mean::new(coordinates, context(0.)).unwrap();
@@ -72,7 +82,7 @@ struct Harmonics;
 #[derive(Clone, Copy, PartialEq)]
 enum Field {
     Central,
-    Oblate { j2: f64 },
+    Oblate { j2: J2Coefficient },
 }
 #[derive(Clone, Copy, PartialEq)]
 enum Realization {
@@ -95,7 +105,7 @@ impl MeanTheory for Harmonics {
         settings.order <= settings.degree
             && match settings.field {
                 Field::Central => true,
-                Field::Oblate { j2 } => j2.is_finite() && settings.degree >= 2,
+                Field::Oblate { j2 } => j2.value().is_finite() && settings.degree >= 2,
             }
     }
     fn compatible(a: &Settings, b: &Settings) -> bool {
@@ -119,7 +129,9 @@ fn equinoctial_configuration_is_theory_specific() {
     };
     let nominal = Settings {
         realization: Realization::Icrf3,
-        field: Field::Oblate { j2: 0.001 },
+        field: Field::Oblate {
+            j2: J2Coefficient::new(0.001),
+        },
         degree: 4,
         order: 2,
     };
@@ -142,7 +154,9 @@ fn equinoctial_configuration_is_theory_specific() {
             ..nominal
         },
         Settings {
-            field: Field::Oblate { j2: 0.002 },
+            field: Field::Oblate {
+                j2: J2Coefficient::new(0.002),
+            },
             ..nominal
         },
         Settings {
@@ -159,6 +173,16 @@ fn equinoctial_configuration_is_theory_specific() {
             ContextError::Configuration
         );
     }
+    let non_finite = Settings {
+        field: Field::Oblate {
+            j2: J2Coefficient::new(f64::NAN),
+        },
+        ..nominal
+    };
+    assert!(matches!(
+        Mean::new(elements, context(non_finite)),
+        Err(ContextError::Invalid)
+    ));
     let invalid = Settings {
         order: 5,
         ..nominal
