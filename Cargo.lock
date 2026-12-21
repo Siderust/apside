@@ -316,7 +316,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 [[package]]
 name = "principia"
 version = "0.7.1"
-source = "git+https://github.com/Siderust/principia?rev=f3d7becee4c8535f9400cb0dd233c53676c22e66#f3d7becee4c8535f9400cb0dd233c53676c22e66"
+source = "git+https://github.com/Siderust/principia?rev=8b07d6b7ae1465c5a24dc5ad221d5069aead8fbf#8b07d6b7ae1465c5a24dc5ad221d5069aead8fbf"
 dependencies = [
  "affn",
  "qtty",
