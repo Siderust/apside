@@ -11,17 +11,17 @@ categories = ["science", "mathematics", "aerospace", "no-std"]
 
 [features]
 default = ["std"]
-maneuvers = ["alloc", "dep:principia", "dep:tempoch-core"]
 std = ["alloc", "affn/std", "proptest/default"]
 alloc = ["affn/alloc"]
 serde = ["dep:serde", "alloc", "affn/serde"]
+maneuvers = ["alloc", "dep:principia", "dep:tempoch-core"]
 
 [dependencies]
-principia = { git = "https://github.com/Siderust/principia", rev = "8b07d6b7ae1465c5a24dc5ad221d5069aead8fbf", default-features = false, features = ["astro"], optional = true }
 tempoch-core = { version = "0.12.1", default-features = false, features = ["alloc"], optional = true }
 affn = { version = "0.13", default-features = false, features = ["astro"] }
 # Enable the orbital dynamics aliases in Affn's qtty re-export.
 qtty = { version = "0.10", default-features = false, features = ["satellite"] }
+principia = { git = "https://github.com/Siderust/principia", rev = "8b07d6b7ae1465c5a24dc5ad221d5069aead8fbf", default-features = false, features = ["astro"], optional = true }
 thiserror = { version = "2", default-features = false }
 serde = { version = "1.0", default-features = false, features = ["derive", "alloc"], optional = true }
 
