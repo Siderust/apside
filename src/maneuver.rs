@@ -10,42 +10,51 @@
 //! The [Orekit LOF conventions](https://javadoc.io/static/org.orekit/orekit/12.2.1/org/orekit/frames/LOFType.html) give the same TNW axis ordering.
 //!
 //! ```compile_fail
-//! use apside::{affn::{frames::ICRS,centers::NoCenter},maneuver::EventState};
-//! fn wrong(s: EventState<'_, (), ICRS>) -> EventState<'_, NoCenter, ICRS> {s}
+//! use apside::{affn::frames::ECEF, maneuver::{EventState, TT}};
+//! fn rotating(_: EventState<(), ECEF, TT>) {}
 //! ```
 //!
 //! ```compile_fail
-//! use apside::{affn::{frames::{ICRS,ECEF},cartesian::Direction},maneuver::impulse,qtty::dynamics::KmPerSeconds};
-//! fn wrong(d: Direction<ECEF>) { impulse::<ICRS>(d,KmPerSeconds::new(1.)).unwrap(); }
+//! use apside::{affn::{frames::ICRS,centers::NoCenter},maneuver::{EventState,TT}};
+//! fn wrong(s: EventState<(), ICRS, TT>) -> EventState<NoCenter, ICRS, TT> {s}
 //! ```
+//!
+//! ```compile_fail
+//! use apside::{affn::{frames::ICRS, cartesian::Direction},maneuver::{EventState,RTN,VNC,TT}};
+//! fn wrong(s: EventState<(), ICRS, TT>, d: Direction<VNC>) { s.resolve::<RTN>(d).unwrap(); }
+//! ```
+//!
+//! ```compile_fail
+//! use apside::{affn::{frames::ICRS, cartesian::Direction},maneuver::{EventState,VNC,TNW,TT}};
+//! fn wrong(s: EventState<(), ICRS, TT>, d: Direction<TNW>) { s.basis::<VNC>().unwrap().apply_direction(d); }
+//! ```
+//!
+//! ```compile_fail
+//! use apside::{affn::frames::ICRS,maneuver::{EventState,TT,TAI}};
+//! fn wrong(s: EventState<(), ICRS, TT>) -> EventState<(), ICRS, TAI> { s }
+//! ```
+use crate::affn::{
+    cartesian::{Direction, Velocity},
+    centers::ReferenceCenter,
+    frames::ReferenceFrame,
+    transform::BasisChange,
+};
 use crate::{
     qtty::dynamics::{KmPerSecond, KmPerSeconds},
     state::CartesianState,
 };
-use affn::{
-    cartesian::{Direction, Velocity},
-    centers::ReferenceCenter,
-    frames::ReferenceFrame,
-    ops::Rotation3,
+pub use principia::frames::{
+    AttitudeProvider, InertialFrame, OrbitalFrame, OrientationSample, RTN, TNW, VNC,
 };
+use principia::DynamicsState;
+pub use tempoch_core::{ContinuousScale, Time, TAI, TT};
 
-/// Local basis used for a maneuver.
-#[derive(Debug, Clone, Copy)]
-pub enum Axes {
-    /// Radial, transverse, orbit normal.
-    Rtn,
-    /// Velocity, orbit normal, co-normal.
-    Vnc,
-    /// Velocity, in-plane left normal, orbit normal.
-    Tnw,
-}
-
-/// Select the state at the event, expressed relative to C in inertial F.
-pub enum EventState<'a, C: ReferenceCenter, F: ReferenceFrame> {
-    /// Immediately before the impulse.
-    Before(&'a CartesianState<C, F>),
-    /// Immediately after the impulse.
-    After(&'a CartesianState<C, F>),
+/// Choose the known state immediately before or after an impulse at this epoch.
+pub enum EventState<C: ReferenceCenter, F: InertialFrame, S: ContinuousScale> {
+    /// Incoming state.
+    Before(DynamicsState<S, C, F>),
+    /// Outgoing state.
+    After(DynamicsState<S, C, F>),
 }
 
 /// Direction resolution failed.
@@ -59,51 +68,61 @@ pub enum ManeuverError {
     Unavailable,
 }
 
-// Principia 0.7 uses an older Affn. Its array API retains the caller's
-// axes and units. Keep the legacy frame marker private to this boundary.
-#[derive(Debug, Clone, Copy)]
-struct Components<F>(core::marker::PhantomData<F>);
-impl<F: ReferenceFrame> legacy_affn::frames::ReferenceFrame for Components<F> {
-    fn frame_name() -> &'static str {
-        F::frame_name()
+impl<C: ReferenceCenter, F: InertialFrame, S: ContinuousScale> EventState<C, F, S> {
+    /// Bind an incoming Cartesian state to the event epoch.
+    pub fn before(state: CartesianState<C, F>, epoch: Time<S>) -> Self {
+        Self::Before(DynamicsState::new(epoch, state.position, state.velocity))
     }
-}
 
-impl<C: ReferenceCenter, F: ReferenceFrame> EventState<'_, C, F> {
-    /// Resolve nonzero, finite local direction ratios into inertial F.
-    /// Principia rejects radii ≤ 1e-9 km and zero angular momentum.
-    /// VNC and TNW additionally require speed above 1e-9 km/s.
-    /// Reject a numerically non-orthogonal basis through Affn.
-    pub fn resolve(&self, axes: Axes, ratios: [f64; 3]) -> Result<Direction<F>, ManeuverError> {
-        let state = match self {
+    /// Bind an outgoing Cartesian state to the event epoch.
+    pub fn after(state: CartesianState<C, F>, epoch: Time<S>) -> Self {
+        Self::After(DynamicsState::new(epoch, state.position, state.velocity))
+    }
+
+    fn state(&self) -> &DynamicsState<S, C, F> {
+        match self {
             Self::Before(s) | Self::After(s) => s,
-        };
-        let r = state.position.as_array().map(|x| x.value());
-        let v = state.velocity.as_array().map(|x| x.value());
-        let rows = match axes {
-            Axes::Rtn => *principia::rtn_from_raw_km_km_s::<Components<F>>(r, v)
-                .map_err(|_| ManeuverError::Invalid)?
-                .dcm
-                .as_array(),
-            Axes::Vnc | Axes::Tnw => {
-                let frame = principia::vnc_from_raw_km_km_s::<Components<F>>(r, v)
-                    .map_err(|_| ManeuverError::Invalid)?;
-                let [t, w, c] = *frame.dcm.as_array();
-                if matches!(axes, Axes::Tnw) {
-                    [t, c.map(|x| -x), w]
-                } else {
-                    [t, w, c]
-                }
-            }
-        };
-        let rotation = Rotation3::try_from_matrix(rows).map_err(|_| ManeuverError::Invalid)?;
-        Direction::from_array(rotation.transpose().apply_array(ratios))
-            .map_err(|_| ManeuverError::Invalid)
+        }
+    }
+
+    /// Event time on the caller's continuous scale.
+    pub fn epoch(&self) -> Time<S> {
+        self.state().epoch
+    }
+
+    /// Obtain the local-to-inertial free-vector map. Principia requires radius
+    /// above 1e-9 km, speed above 1e-9 km/s and a resolvable orbit normal.
+    pub fn basis<L: OrbitalFrame>(&self) -> Result<BasisChange<L, F>, ManeuverError> {
+        L::to_parent(self.state()).map_err(|_| ManeuverError::Invalid)
+    }
+
+    /// Rotate a typed local direction using the selected state.
+    pub fn resolve<L: OrbitalFrame>(
+        &self,
+        direction: Direction<L>,
+    ) -> Result<Direction<F>, ManeuverError> {
+        Ok(self.basis()?.apply_direction(direction))
+    }
+
+    /// Request orientation at the event epoch. Reject missing or stale samples.
+    pub fn body_direction<B: ReferenceFrame>(
+        &self,
+        direction: Direction<B>,
+        provider: &impl AttitudeProvider<B, F, S>,
+    ) -> Result<Direction<F>, ManeuverError> {
+        let epoch = self.epoch();
+        let sample = provider
+            .orientation(epoch)
+            .map_err(|_| ManeuverError::Unavailable)?;
+        if sample.epoch != epoch {
+            return Err(ManeuverError::Unavailable);
+        }
+        Ok(sample.body_to_inertial.apply_direction(direction))
     }
 }
 
 /// Apply a nonnegative finite speed in km/s along a resolved direction in F.
-pub fn impulse<F: ReferenceFrame>(
+pub fn impulse<F: InertialFrame>(
     direction: Direction<F>,
     speed: KmPerSeconds,
 ) -> Result<Velocity<F, KmPerSecond>, ManeuverError> {
@@ -112,19 +131,4 @@ pub fn impulse<F: ReferenceFrame>(
     }
     let [x, y, z] = direction.as_array().map(|x| x * speed.value());
     Ok(Velocity::new(x, y, z))
-}
-
-/// Resolve a body axis with an explicit caller-supplied attitude operation.
-/// E identifies an exact epoch and scale. The provider maps B to F and
-/// returns the actual sample epoch, or None outside its validity domain.
-/// This adapter only requests a direction, without angular derivatives.
-pub fn body_direction<B: ReferenceFrame, F: ReferenceFrame, E: Eq>(
-    direction: Direction<B>,
-    epoch: &E,
-    provider: impl FnOnce(&E, Direction<B>) -> Option<(E, Direction<F>)>,
-) -> Result<Direction<F>, ManeuverError> {
-    match provider(epoch, direction) {
-        Some((actual, resolved)) if actual == *epoch => Ok(resolved),
-        _ => Err(ManeuverError::Unavailable),
-    }
 }

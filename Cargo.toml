@@ -11,15 +11,14 @@ categories = ["science", "mathematics", "aerospace", "no-std"]
 
 [features]
 default = ["std"]
-maneuvers = ["alloc", "dep:principia", "dep:legacy-affn"]
-std = ["alloc", "affn/std"]
+maneuvers = ["alloc", "dep:principia", "dep:tempoch-core"]
+std = ["alloc", "affn/std", "principia?/std", "proptest/default"]
 alloc = ["affn/alloc"]
 serde = ["dep:serde", "alloc", "affn/serde"]
 
 [dependencies]
-principia = { version = "0.7.1", default-features = false, optional = true }
-# Private frame marker for Principia's raw DCM interface.
-legacy-affn = { package = "affn", version = "0.12", default-features = false, optional = true }
+principia = { git = "https://github.com/Siderust/principia", rev = "f3d7becee4c8535f9400cb0dd233c53676c22e66", default-features = false, features = ["astro"], optional = true }
+tempoch-core = { version = "0.12.1", default-features = false, features = ["alloc"], optional = true }
 affn = { version = "0.13", default-features = false, features = ["astro"] }
 # Enable the orbital dynamics aliases in Affn's qtty re-export.
 qtty = { version = "0.10", default-features = false, features = ["satellite"] }
@@ -27,7 +26,8 @@ thiserror = { version = "2", default-features = false }
 serde = { version = "1.0", default-features = false, features = ["derive", "alloc"], optional = true }
 
 [dev-dependencies]
-proptest = "1.4"
+# Keep num-traits/std out of Tempoch via dev-feature unification.
+proptest = { version = "1.4", default-features = false, features = ["alloc", "no_std"] }
 
 [[example]]
 name = "transfer_search"

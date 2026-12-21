@@ -42,8 +42,13 @@ and centers with Apside alone.
 
 Run [the transverse impulse example](https://github.com/Siderust/apside/blob/main/examples/maneuver.rs)
 with `cargo run --features maneuvers --example maneuver`. Supply the state
-immediately before or after the event. Body directions require an explicit
-attitude operation valid at the requested epoch.
+immediately before or after the event with a continuous Tempoch epoch.
+Use `Direction<RTN>`, `Direction<VNC>` or `Direction<TNW>` and
+`event.resolve(direction)` to rotate a free vector into inertial axes.
+`event.basis::<RTN>()` exposes the typed Affn map. Body pointing uses
+Principia’s `AttitudeProvider` and requires an exact epoch match.
+The built-in inertial frames are ICRS and ICRF. Implement `InertialFrame`
+only for custom axes fixed over the interval of interest.
 
 ## Features
 
