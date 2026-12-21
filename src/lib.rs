@@ -31,6 +31,7 @@ pub mod error;
 pub mod lambert;
 pub mod prelude;
 pub mod problem;
+pub mod semantics;
 pub mod state;
 pub mod transfer;
 

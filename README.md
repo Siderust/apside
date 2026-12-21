@@ -26,6 +26,14 @@ Out of scope:
 - ephemerides, bodies, observatories, or frame pipelines,
 - non-Keplerian perturbation models.
 
+## Mean and osculating states
+
+Run [the context example](https://github.com/Siderust/apside/blob/main/examples/mean_context.rs)
+with `cargo run --example mean_context`. Use `semantics::Osculating` for
+instantaneous states and `semantics::Mean` for already averaged coordinates.
+Each theory defines its own perturbation mask, truncation convention and
+configuration identifiers. Check the context before propagation or conversion.
+
 ## Crate boundary
 
 Import typed geometry, frames, and centers through `apside::affn` and
