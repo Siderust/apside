@@ -11,11 +11,15 @@ categories = ["science", "mathematics", "aerospace", "no-std"]
 
 [features]
 default = ["std"]
+maneuvers = ["alloc", "dep:principia", "dep:legacy-affn"]
 std = ["alloc", "affn/std"]
 alloc = ["affn/alloc"]
 serde = ["dep:serde", "alloc", "affn/serde"]
 
 [dependencies]
+principia = { version = "0.7.1", default-features = false, optional = true }
+# Private frame marker for Principia's raw DCM interface.
+legacy-affn = { package = "affn", version = "0.12", default-features = false, optional = true }
 affn = { version = "0.13", default-features = false, features = ["astro"] }
 # Enable the orbital dynamics aliases in Affn's qtty re-export.
 qtty = { version = "0.10", default-features = false, features = ["satellite"] }
@@ -43,3 +47,7 @@ print_stdout = "warn"
 
 [lints.rustdoc]
 broken_intra_doc_links = "deny"
+
+[[example]]
+name = "maneuver"
+required-features = ["maneuvers"]
