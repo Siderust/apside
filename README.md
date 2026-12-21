@@ -53,3 +53,11 @@ Pure `core`-only builds use `--no-default-features`. Combine with `--features al
 AGPL-3.0-only.
 
 [`affn`]: https://crates.io/crates/affn
+
+## Equinoctial elements
+
+Run [the circular orbit example](https://github.com/Siderust/apside/blob/main/examples/equinoctial.rs)
+with `cargo run --example equinoctial`. The prograde chart uses true longitude
+in radians and a semi-major axis in km. The round-trip regression at 7000 km
+allows 1e-8 km and 1e-11 km/s for floating-point projection error across the
+tested inclinations and eccentricities. The retrograde pole is excluded.
