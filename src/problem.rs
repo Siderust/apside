@@ -10,7 +10,7 @@
 //!
 //! ## Technical scope
 //! [`KeplerProblem`] stores a typed gravitational parameter and propagates
-//! [`crate::state::CartesianState`] by a typed elapsed [`qtty::Second`].
+//! [`crate::state::CartesianState`] by an elapsed duration in [seconds](crate::qtty::Second).
 //!
 //! ## References
 //! - Battin, R. H. (1999). *An Introduction to the Mathematics and Methods of
@@ -19,12 +19,12 @@
 
 use core::marker::PhantomData;
 
+use crate::qtty::dynamics::GravitationalParameter;
+#[cfg(not(feature = "std"))]
+use crate::qtty::Real;
+use crate::qtty::Second;
 use affn::centers::ReferenceCenter;
 use affn::frames::ReferenceFrame;
-use qtty::dynamics::GravitationalParameter;
-#[cfg(not(feature = "std"))]
-use qtty::Real;
-use qtty::Second;
 
 use crate::anomaly::{
     hyperbolic_from_mean, hyperbolic_from_true, mean_from_hyperbolic, mean_from_true,
@@ -63,11 +63,11 @@ impl<C: ReferenceCenter, F: ReferenceFrame> KeplerProblem<C, F> {
     /// # Examples
     ///
     /// ```
-    /// use keplerian::problem::KeplerProblem;
-    /// use qtty::dynamics::GravitationalParameter;
+    /// use apside::problem::KeplerProblem;
+    /// use apside::qtty::dynamics::GravitationalParameter;
     ///
-    /// #[derive(Debug, Clone, Copy)] struct C; impl affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
-    /// #[derive(Debug, Clone, Copy)] struct F; impl affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
+    /// #[derive(Debug, Clone, Copy)] struct C; impl apside::affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
+    /// #[derive(Debug, Clone, Copy)] struct F; impl apside::affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
     ///
     /// let mu = GravitationalParameter::new(398600.4418);
     /// let p = KeplerProblem::<C, F>::new(mu);
@@ -97,14 +97,14 @@ impl<C: ReferenceCenter, F: ReferenceFrame> KeplerProblem<C, F> {
     /// # Examples
     ///
     /// ```
-    /// use keplerian::problem::KeplerProblem;
-    /// use keplerian::state::CartesianState;
-    /// use qtty::dynamics::GravitationalParameter;
-    /// use qtty::Second;
-    /// use affn::cartesian::{Position, Velocity};
+    /// use apside::problem::KeplerProblem;
+    /// use apside::state::CartesianState;
+    /// use apside::qtty::dynamics::GravitationalParameter;
+    /// use apside::qtty::Second;
+    /// use apside::affn::cartesian::{Position, Velocity};
     ///
-    /// #[derive(Debug, Clone, Copy)] struct C; impl affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
-    /// #[derive(Debug, Clone, Copy)] struct F; impl affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
+    /// #[derive(Debug, Clone, Copy)] struct C; impl apside::affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
+    /// #[derive(Debug, Clone, Copy)] struct F; impl apside::affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
     ///
     /// let mu = GravitationalParameter::new(398600.4418);
     /// // Exact circular speed at 7000 km ensures e ≈ 0 and a clean round-trip.
@@ -165,9 +165,9 @@ impl<C: ReferenceCenter, F: ReferenceFrame> KeplerProblem<C, F> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::qtty::dynamics::KmPerSecond;
+    use crate::qtty::length::Kilometer;
     use affn::cartesian::{Position, Velocity};
-    use qtty::dynamics::KmPerSecond;
-    use qtty::length::Kilometer;
 
     use crate::state::CartesianState;
     use crate::transfer::{specific_angular_momentum, specific_orbital_energy};

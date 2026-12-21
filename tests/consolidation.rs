@@ -1,11 +1,14 @@
 //! Regression tests for conic geometry projection and canonical anomalies.
-use affn::{conic::ConicKind, frames::ReferenceFrame};
-use keplerian::{
+use apside::affn::{conic::ConicKind, frames::ReferenceFrame};
+use apside::qtty::{
+    angular::{Radian, Radians},
+    length::Kilometers,
+};
+use apside::{
     anomaly::{eccentric_from_true, true_from_eccentric, EccentricAnomaly},
     elements::KeplerianElements,
     Eccentricity,
 };
-use qtty::{angular::Radians, length::Kilometers};
 #[derive(Clone, Copy, Debug)]
 struct Frame;
 impl ReferenceFrame for Frame {
@@ -69,16 +72,7 @@ fn geometry_projection_preserves_conventions_and_revalidates_public_fields() {
         assert_eq!(geometry.kind(), kind);
         assert_eq!(geometry.shape().semi_major_axis().value(), a.abs());
         assert_eq!(geometry.shape().eccentricity(), e);
-        assert!(
-            (geometry
-                .orientation()
-                .inclination()
-                .to::<qtty::units::Radian>()
-                .value()
-                - 0.7)
-                .abs()
-                < 1e-15
-        );
+        assert!((geometry.orientation().inclination().to::<Radian>().value() - 0.7).abs() < 1e-15);
         el.semi_major_axis = Kilometers::new(-a);
         assert!(el.to_geometry().is_err());
     }
@@ -118,7 +112,7 @@ fn cartesian_rotation_matches_independent_classical_reference() {
         )
         .unwrap();
         let state = elements
-            .try_to_cartesian::<TestCenter>(qtty::dynamics::GravitationalParameter::new(MU))
+            .try_to_cartesian::<TestCenter>(apside::qtty::dynamics::GravitationalParameter::new(MU))
             .unwrap();
 
         let p = a * (1.0 - e * e);
@@ -213,7 +207,7 @@ fn cartesian_rotation_matches_independent_classical_reference() {
 
 #[derive(Clone, Copy, Debug)]
 struct TestCenter;
-impl affn::centers::ReferenceCenter for TestCenter {
+impl apside::affn::centers::ReferenceCenter for TestCenter {
     type Params = ();
 
     fn center_name() -> &'static str {

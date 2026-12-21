@@ -1,14 +1,14 @@
 //! Integration tests for propagation invariants.
 
-use affn::cartesian::{Position, Velocity};
-use affn::centers::ReferenceCenter;
-use affn::frames::ReferenceFrame;
-use keplerian::problem::KeplerProblem;
-use keplerian::state::CartesianState;
-use keplerian::transfer::{specific_angular_momentum, specific_orbital_energy};
-use qtty::dynamics::{GravitationalParameter, KmPerSecond};
-use qtty::length::Kilometer;
-use qtty::Second;
+use apside::affn::cartesian::{Position, Velocity};
+use apside::affn::centers::ReferenceCenter;
+use apside::affn::frames::ReferenceFrame;
+use apside::problem::KeplerProblem;
+use apside::qtty::dynamics::{GravitationalParameter, KmPerSecond};
+use apside::qtty::length::Kilometer;
+use apside::qtty::Second;
+use apside::state::CartesianState;
+use apside::transfer::{specific_angular_momentum, specific_orbital_energy};
 
 #[derive(Debug, Copy, Clone)]
 struct C;

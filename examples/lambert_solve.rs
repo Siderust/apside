@@ -1,12 +1,12 @@
 //! Example binary for a typed Lambert solve.
 #![allow(clippy::print_stdout)]
 
-use affn::cartesian::Position;
-use affn::frames::ICRS;
-use keplerian::lambert::{lambert, LambertBranch};
-use qtty::dynamics::GravitationalParameter;
-use qtty::length::Kilometer;
-use qtty::Second;
+use apside::affn::cartesian::Position;
+use apside::affn::frames::ICRS;
+use apside::lambert::{lambert, LambertBranch};
+use apside::qtty::dynamics::GravitationalParameter;
+use apside::qtty::length::Kilometer;
+use apside::qtty::Second;
 
 const AU_KM: f64 = 1.495_978_707e8;
 const MU_SUN: f64 = 1.327_124_400_18e11;

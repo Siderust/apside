@@ -1,11 +1,11 @@
 //! Integration tests for typed Lambert validation cases.
 
-use affn::cartesian::Position;
-use affn::frames::ICRS;
-use keplerian::lambert::{lambert, LambertBranch};
-use qtty::dynamics::GravitationalParameter;
-use qtty::length::Kilometer;
-use qtty::Second;
+use apside::affn::cartesian::Position;
+use apside::affn::frames::ICRS;
+use apside::lambert::{lambert, LambertBranch};
+use apside::qtty::dynamics::GravitationalParameter;
+use apside::qtty::length::Kilometer;
+use apside::qtty::Second;
 
 #[test]
 fn vallado_example_7_5() {

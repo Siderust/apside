@@ -5,19 +5,19 @@
 //! positions in a fixed frame and central field.
 //!
 //! ## Technical scope
-//! Public functions consume typed `affn` positions, typed `qtty::Second` time
+//! Public functions consume typed `affn` positions, [`Second`](crate::qtty::Second) time
 //! of flight, and a typed gravitational parameter. The raw numeric backend is
 //! kept crate-private.
 //!
 //! ## References
 //! - Izzo, D. (2014). *Revisiting Lambert's Problem*.
 
+use crate::qtty::dynamics::{GravitationalParameter, KmPerSecond};
+use crate::qtty::length::Kilometer;
+use crate::qtty::Second;
 use affn::cartesian::{Position, Velocity};
 use affn::centers::ReferenceCenter;
 use affn::frames::ReferenceFrame;
-use qtty::dynamics::{GravitationalParameter, KmPerSecond};
-use qtty::length::Kilometer;
-use qtty::Second;
 
 use super::error::LambertError;
 use super::izzo::{
@@ -47,14 +47,14 @@ pub struct TypedLambertSolution<F: ReferenceFrame> {
 /// # Examples
 ///
 /// ```
-/// use keplerian::lambert::{lambert, LambertBranch};
-/// use qtty::dynamics::GravitationalParameter;
-/// use qtty::Second;
-/// use qtty::length::Kilometer;
-/// use affn::cartesian::Position;
+/// use apside::lambert::{lambert, LambertBranch};
+/// use apside::qtty::dynamics::GravitationalParameter;
+/// use apside::qtty::Second;
+/// use apside::qtty::length::Kilometer;
+/// use apside::affn::cartesian::Position;
 ///
-/// #[derive(Debug, Clone, Copy)] struct C; impl affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
-/// #[derive(Debug, Clone, Copy)] struct F; impl affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
+/// #[derive(Debug, Clone, Copy)] struct C; impl apside::affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
+/// #[derive(Debug, Clone, Copy)] struct F; impl apside::affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
 ///
 /// let r1 = Position::<C, F, Kilometer>::new(7000.0, 0.0, 0.0);
 /// let r2 = Position::<C, F, Kilometer>::new(0.0, 7000.0, 0.0);
@@ -103,14 +103,14 @@ where
 /// # Examples
 ///
 /// ```
-/// use keplerian::lambert::{lambert_n_rev, LambertBranch, NRevBranch};
-/// use qtty::dynamics::GravitationalParameter;
-/// use qtty::Second;
-/// use qtty::length::Kilometer;
-/// use affn::cartesian::Position;
+/// use apside::lambert::{lambert_n_rev, LambertBranch, NRevBranch};
+/// use apside::qtty::dynamics::GravitationalParameter;
+/// use apside::qtty::Second;
+/// use apside::qtty::length::Kilometer;
+/// use apside::affn::cartesian::Position;
 ///
-/// #[derive(Debug, Clone, Copy)] struct C; impl affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
-/// #[derive(Debug, Clone, Copy)] struct F; impl affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
+/// #[derive(Debug, Clone, Copy)] struct C; impl apside::affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
+/// #[derive(Debug, Clone, Copy)] struct F; impl apside::affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
 ///
 /// let r1 = Position::<C, F, Kilometer>::new(7000.0, 0.0, 0.0);
 /// let r2 = Position::<C, F, Kilometer>::new(0.0, 7000.0, 0.0);

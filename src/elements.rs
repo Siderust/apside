@@ -21,17 +21,17 @@
 use core::f64::consts::PI;
 use core::marker::PhantomData;
 
+use crate::qtty::angular::Degree;
+use crate::qtty::angular::Radians;
+use crate::qtty::dynamics::{GravitationalParameter, KmPerSecond};
+use crate::qtty::length::{Kilometer, Kilometers};
+#[cfg(not(feature = "std"))]
+use crate::qtty::{Real, Transcendental};
 use affn::cartesian::{Position, Velocity};
 use affn::centers::ReferenceCenter;
 use affn::conic::{ConicOrientation, ConicValidationError, OrientedConic, SemiMajorAxisParam};
 use affn::frames::ReferenceFrame;
 use affn::ops::Rotation3;
-use qtty::angular::Degree;
-use qtty::angular::Radians;
-use qtty::dynamics::{GravitationalParameter, KmPerSecond};
-use qtty::length::{Kilometer, Kilometers};
-#[cfg(not(feature = "std"))]
-use qtty::{Real, Transcendental};
 
 use crate::anomaly::wrap_two_pi_raw;
 use crate::eccentricity::Eccentricity;
@@ -102,12 +102,12 @@ impl<F: ReferenceFrame> KeplerianElements<F> {
     /// # Examples
     ///
     /// ```
-    /// use keplerian::elements::KeplerianElements;
-    /// use keplerian::Eccentricity;
-    /// use qtty::angular::Radians;
-    /// use qtty::length::Kilometers;
+    /// use apside::elements::KeplerianElements;
+    /// use apside::Eccentricity;
+    /// use apside::qtty::angular::Radians;
+    /// use apside::qtty::length::Kilometers;
     ///
-    /// #[derive(Debug, Clone, Copy)] struct F; impl affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
+    /// #[derive(Debug, Clone, Copy)] struct F; impl apside::affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
     ///
     /// let el = KeplerianElements::<F>::new(
     ///     Kilometers::new(7000.0),
@@ -161,7 +161,7 @@ impl<F: ReferenceFrame> KeplerianElements<F> {
     /// Projects into affn geometry without storing a second copy of the elements.
     ///
     /// Affn uses a positive semi-major-axis magnitude for both conic families;
-    /// keplerian uses a negative signed axis for hyperbolas. Affn rejects exactly
+    /// Apside uses a negative signed axis for hyperbolas. Affn rejects exactly
     /// parabolic shapes, zero axes and non-finite geometry. Its exact `e == 1`
     /// classification intentionally differs from [`Self::conic_kind`]'s tolerance.
     /// Public mutable fields are revalidated by affn here.
@@ -202,20 +202,21 @@ impl<F: ReferenceFrame> KeplerianElements<F> {
     ///
     /// # Errors
     ///
-    /// Returns [`ConversionError`] if `mu ≤ 0`, semi-latus rectum `p ≤ 0`, or
-    /// the orbit denominator `1 + e cos(ν) ≤ ε`.
+    /// Returns [`ConversionError`] if `mu` is non-finite or non-positive,
+    /// the semi-latus rectum `p ≤ 0`, the orbit denominator `1 + e cos(ν) ≤ ε`,
+    /// or the orbital orientation cannot form a rotation.
     ///
     /// # Examples
     ///
     /// ```
-    /// use keplerian::elements::KeplerianElements;
-    /// use keplerian::Eccentricity;
-    /// use qtty::angular::Radians;
-    /// use qtty::length::Kilometers;
-    /// use qtty::dynamics::GravitationalParameter;
+    /// use apside::elements::KeplerianElements;
+    /// use apside::Eccentricity;
+    /// use apside::qtty::angular::Radians;
+    /// use apside::qtty::length::Kilometers;
+    /// use apside::qtty::dynamics::GravitationalParameter;
     ///
-    /// #[derive(Debug, Clone, Copy)] struct C; impl affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
-    /// #[derive(Debug, Clone, Copy)] struct F; impl affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
+    /// #[derive(Debug, Clone, Copy)] struct C; impl apside::affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
+    /// #[derive(Debug, Clone, Copy)] struct F; impl apside::affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
     ///
     /// // Circular orbit: radius equals semi-major axis at every true anomaly.
     /// let el = KeplerianElements::<F>::new(
@@ -257,7 +258,8 @@ impl<F: ReferenceFrame> KeplerianElements<F> {
         let root = (mu_val / p).sqrt();
         let r_pqw = [r * nu.cos(), r * nu.sin(), 0.0];
         let v_pqw = [-root * nu.sin(), root * (e + nu.cos()), 0.0];
-        let rotation = Rotation3::from_euler_zxz(self.arg_periapsis, self.inclination, self.raan);
+        let rotation = Rotation3::from_euler_zxz(self.arg_periapsis, self.inclination, self.raan)
+            .map_err(|_| ConversionError::Degenerate("invalid orbital orientation"))?;
         let r_ijk = rotation.apply_array(r_pqw);
         let v_ijk = rotation.apply_array(v_pqw);
         Ok(CartesianState::new(
@@ -276,16 +278,16 @@ impl<F: ReferenceFrame> KeplerianElements<F> {
     /// # Examples
     ///
     /// ```
-    /// use keplerian::elements::KeplerianElements;
-    /// use keplerian::state::CartesianState;
-    /// use keplerian::Eccentricity;
-    /// use qtty::angular::Radians;
-    /// use qtty::length::Kilometers;
-    /// use qtty::dynamics::GravitationalParameter;
-    /// use affn::cartesian::{Position, Velocity};
+    /// use apside::elements::KeplerianElements;
+    /// use apside::state::CartesianState;
+    /// use apside::Eccentricity;
+    /// use apside::qtty::angular::Radians;
+    /// use apside::qtty::length::Kilometers;
+    /// use apside::qtty::dynamics::GravitationalParameter;
+    /// use apside::affn::cartesian::{Position, Velocity};
     ///
-    /// #[derive(Debug, Clone, Copy)] struct C; impl affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
-    /// #[derive(Debug, Clone, Copy)] struct F; impl affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
+    /// #[derive(Debug, Clone, Copy)] struct C; impl apside::affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
+    /// #[derive(Debug, Clone, Copy)] struct F; impl apside::affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
     ///
     /// let pos = Position::new(7000.0, 0.0, 0.0);
     /// let vel = Velocity::new(0.0, 7.546, 0.0);
@@ -571,6 +573,25 @@ mod tests {
         assert!(matches!(
             parabolic.try_to_cartesian::<Center>(GravitationalParameter::new(398600.4418)),
             Err(ConversionError::Degenerate(_))
+        ));
+    }
+
+    #[test]
+    fn try_to_cartesian_rejects_non_finite_orientation() {
+        let mut elements = KeplerianElements::<Frame>::new(
+            Kilometers::new(7000.0),
+            Eccentricity::new_unchecked(0.1),
+            Radians::new(0.5),
+            Radians::new(0.0),
+            Radians::new(0.0),
+            Radians::new(0.0),
+        )
+        .unwrap();
+        elements.raan = Radians::new(f64::NAN);
+
+        assert!(matches!(
+            elements.try_to_cartesian::<Center>(GravitationalParameter::new(398600.4418)),
+            Err(ConversionError::Degenerate("invalid orbital orientation"))
         ));
     }
 

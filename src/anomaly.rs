@@ -20,9 +20,9 @@
 
 use core::f64::consts::PI;
 
-use qtty::angular::Radians;
+use crate::qtty::angular::Radians;
 #[cfg(not(feature = "std"))]
-use qtty::{Real, Scalar, Transcendental};
+use crate::qtty::{Real, Scalar, Transcendental};
 
 use crate::eccentricity::Eccentricity;
 
@@ -33,8 +33,8 @@ use crate::eccentricity::Eccentricity;
 /// # Examples
 ///
 /// ```
-/// use keplerian::anomaly::MeanAnomaly;
-/// use qtty::angular::Radians;
+/// use apside::anomaly::MeanAnomaly;
+/// use apside::qtty::angular::Radians;
 /// let m = MeanAnomaly::new(Radians::new(1.0));
 /// assert_eq!(m.value(), 1.0);
 /// ```
@@ -73,8 +73,8 @@ impl MeanAnomaly {
 /// # Examples
 ///
 /// ```
-/// use keplerian::anomaly::TrueAnomaly;
-/// use qtty::angular::Radians;
+/// use apside::anomaly::TrueAnomaly;
+/// use apside::qtty::angular::Radians;
 /// let nu = TrueAnomaly::new(Radians::new(0.5));
 /// assert_eq!(nu.value(), 0.5);
 /// ```
@@ -113,8 +113,8 @@ impl TrueAnomaly {
 /// # Examples
 ///
 /// ```
-/// use keplerian::anomaly::EccentricAnomaly;
-/// use qtty::angular::Radians;
+/// use apside::anomaly::EccentricAnomaly;
+/// use apside::qtty::angular::Radians;
 /// let ea = EccentricAnomaly::new(Radians::new(1.2));
 /// assert_eq!(ea.value(), 1.2);
 /// ```
@@ -153,7 +153,7 @@ impl EccentricAnomaly {
 /// # Examples
 ///
 /// ```
-/// use keplerian::anomaly::HyperbolicAnomaly;
+/// use apside::anomaly::HyperbolicAnomaly;
 /// let f = HyperbolicAnomaly::new(0.5);
 /// assert_eq!(f.value(), 0.5);
 /// ```
@@ -180,7 +180,7 @@ impl HyperbolicAnomaly {
 /// # Examples
 ///
 /// ```
-/// use keplerian::anomaly::ParabolicAnomaly;
+/// use apside::anomaly::ParabolicAnomaly;
 /// let d = ParabolicAnomaly::new(0.5);
 /// assert_eq!(d.value(), 0.5);
 /// ```
@@ -212,7 +212,7 @@ impl ParabolicAnomaly {
 /// # Examples
 ///
 /// ```
-/// use keplerian::anomaly::AnomalyOptions;
+/// use apside::anomaly::AnomalyOptions;
 /// let opts = AnomalyOptions::try_new(50, 1e-14).unwrap();
 /// assert_eq!(opts.max_iter(), 50);
 /// ```
@@ -234,7 +234,7 @@ impl AnomalyOptions {
     /// # Examples
     ///
     /// ```
-    /// use keplerian::anomaly::{AnomalyOptions, AnomalyError};
+    /// use apside::anomaly::{AnomalyOptions, AnomalyError};
     /// assert!(AnomalyOptions::try_new(64, 1e-12).is_ok());
     /// assert!(matches!(AnomalyOptions::try_new(0, 1e-12), Err(AnomalyError::InvalidOptions(_))));
     /// assert!(matches!(AnomalyOptions::try_new(10, 0.0), Err(AnomalyError::InvalidOptions(_))));
@@ -313,8 +313,8 @@ pub enum AnomalyError {
 /// # Examples
 ///
 /// ```
-/// use keplerian::anomaly::{kepler_elliptic, AnomalyOptions, MeanAnomaly};
-/// use keplerian::Eccentricity;
+/// use apside::anomaly::{kepler_elliptic, AnomalyOptions, MeanAnomaly};
+/// use apside::Eccentricity;
 /// let e = kepler_elliptic(
 ///     MeanAnomaly::from_value(0.5),
 ///     Eccentricity::new_unchecked(0.1),
@@ -369,8 +369,8 @@ pub fn kepler_elliptic(
 /// # Examples
 ///
 /// ```
-/// use keplerian::anomaly::{kepler_hyperbolic, mean_from_hyperbolic, AnomalyOptions, MeanAnomaly};
-/// use keplerian::Eccentricity;
+/// use apside::anomaly::{kepler_hyperbolic, mean_from_hyperbolic, AnomalyOptions, MeanAnomaly};
+/// use apside::Eccentricity;
 /// let ecc = Eccentricity::new_unchecked(1.5);
 /// let f = kepler_hyperbolic(MeanAnomaly::from_value(1.0), ecc, AnomalyOptions::default()).unwrap();
 /// assert!((mean_from_hyperbolic(f, ecc).value() - 1.0).abs() < 1e-12);
@@ -420,7 +420,7 @@ pub fn kepler_hyperbolic(
 /// # Examples
 ///
 /// ```
-/// use keplerian::anomaly::{parabolic_from_mean, ParabolicAnomaly};
+/// use apside::anomaly::{parabolic_from_mean, ParabolicAnomaly};
 /// let m_d = ParabolicAnomaly::new(0.25);
 /// let d = parabolic_from_mean(m_d);
 /// assert!((d.value() + d.value().powi(3) / 3.0 - 0.25).abs() < 1e-12);
@@ -436,8 +436,8 @@ pub fn parabolic_from_mean(m_d: ParabolicAnomaly) -> ParabolicAnomaly {
 /// # Examples
 ///
 /// ```
-/// use keplerian::anomaly::{eccentric_from_true, TrueAnomaly};
-/// use keplerian::Eccentricity;
+/// use apside::anomaly::{eccentric_from_true, TrueAnomaly};
+/// use apside::Eccentricity;
 /// let ea = eccentric_from_true(TrueAnomaly::from_value(0.5), Eccentricity::new_unchecked(0.1));
 /// assert!(ea.value().is_finite());
 /// ```
@@ -456,8 +456,8 @@ pub fn eccentric_from_true(nu: TrueAnomaly, ecc: Eccentricity) -> EccentricAnoma
 /// # Examples
 ///
 /// ```
-/// use keplerian::anomaly::{true_from_eccentric, EccentricAnomaly};
-/// use keplerian::Eccentricity;
+/// use apside::anomaly::{true_from_eccentric, EccentricAnomaly};
+/// use apside::Eccentricity;
 /// let nu = true_from_eccentric(EccentricAnomaly::from_value(0.5), Eccentricity::new_unchecked(0.1));
 /// assert!(nu.value().is_finite());
 /// ```
@@ -475,8 +475,8 @@ pub fn true_from_eccentric(ea: EccentricAnomaly, ecc: Eccentricity) -> TrueAnoma
 /// # Examples
 ///
 /// ```
-/// use keplerian::anomaly::{mean_from_eccentric, EccentricAnomaly};
-/// use keplerian::Eccentricity;
+/// use apside::anomaly::{mean_from_eccentric, EccentricAnomaly};
+/// use apside::Eccentricity;
 /// let m = mean_from_eccentric(EccentricAnomaly::from_value(0.5), Eccentricity::new_unchecked(0.1));
 /// assert!((m.value() - (0.5 - 0.1_f64 * 0.5_f64.sin())).abs() < 1e-12);
 /// ```
@@ -495,8 +495,8 @@ pub fn mean_from_eccentric(ea: EccentricAnomaly, ecc: Eccentricity) -> MeanAnoma
 /// # Examples
 ///
 /// ```
-/// use keplerian::anomaly::{eccentric_from_mean, mean_from_eccentric, AnomalyOptions, MeanAnomaly};
-/// use keplerian::Eccentricity;
+/// use apside::anomaly::{eccentric_from_mean, mean_from_eccentric, AnomalyOptions, MeanAnomaly};
+/// use apside::Eccentricity;
 /// let ecc = Eccentricity::new_unchecked(0.2);
 /// let m = MeanAnomaly::from_value(1.0);
 /// let ea = eccentric_from_mean(m, ecc, AnomalyOptions::default()).unwrap();
@@ -520,8 +520,8 @@ pub fn eccentric_from_mean(
 /// # Examples
 ///
 /// ```
-/// use keplerian::anomaly::{true_from_mean, mean_from_true, AnomalyOptions, MeanAnomaly};
-/// use keplerian::Eccentricity;
+/// use apside::anomaly::{true_from_mean, mean_from_true, AnomalyOptions, MeanAnomaly};
+/// use apside::Eccentricity;
 /// let ecc = Eccentricity::new_unchecked(0.2);
 /// let m = MeanAnomaly::from_value(1.0);
 /// let nu = true_from_mean(m, ecc, AnomalyOptions::default()).unwrap();
@@ -541,8 +541,8 @@ pub fn true_from_mean(
 /// # Examples
 ///
 /// ```
-/// use keplerian::anomaly::{mean_from_true, true_from_mean, AnomalyOptions, TrueAnomaly};
-/// use keplerian::Eccentricity;
+/// use apside::anomaly::{mean_from_true, true_from_mean, AnomalyOptions, TrueAnomaly};
+/// use apside::Eccentricity;
 /// let ecc = Eccentricity::new_unchecked(0.15);
 /// let nu = TrueAnomaly::from_value(0.8);
 /// let m = mean_from_true(nu, ecc);
@@ -561,8 +561,8 @@ pub fn mean_from_true(nu: TrueAnomaly, ecc: Eccentricity) -> MeanAnomaly {
 /// # Examples
 ///
 /// ```
-/// use keplerian::anomaly::{hyperbolic_from_true, true_from_hyperbolic, TrueAnomaly};
-/// use keplerian::Eccentricity;
+/// use apside::anomaly::{hyperbolic_from_true, true_from_hyperbolic, TrueAnomaly};
+/// use apside::Eccentricity;
 /// let ecc = Eccentricity::new_unchecked(2.0);
 /// let nu = TrueAnomaly::from_value(0.4);
 /// let f = hyperbolic_from_true(nu, ecc);
@@ -581,10 +581,10 @@ pub fn hyperbolic_from_true(nu: TrueAnomaly, ecc: Eccentricity) -> HyperbolicAno
 /// # Examples
 ///
 /// ```
-/// use keplerian::anomaly::{true_from_hyperbolic, hyperbolic_from_true, TrueAnomaly};
-/// use keplerian::Eccentricity;
+/// use apside::anomaly::{true_from_hyperbolic, hyperbolic_from_true, TrueAnomaly};
+/// use apside::Eccentricity;
 /// let ecc = Eccentricity::new_unchecked(2.0);
-/// let f = keplerian::anomaly::HyperbolicAnomaly::new(0.5);
+/// let f = apside::anomaly::HyperbolicAnomaly::new(0.5);
 /// let nu = true_from_hyperbolic(f, ecc);
 /// let f2 = hyperbolic_from_true(nu, ecc);
 /// assert!((f2.value() - f.value()).abs() < 1e-12);
@@ -603,8 +603,8 @@ pub fn true_from_hyperbolic(fa: HyperbolicAnomaly, ecc: Eccentricity) -> TrueAno
 /// # Examples
 ///
 /// ```
-/// use keplerian::anomaly::{mean_from_hyperbolic, HyperbolicAnomaly};
-/// use keplerian::Eccentricity;
+/// use apside::anomaly::{mean_from_hyperbolic, HyperbolicAnomaly};
+/// use apside::Eccentricity;
 /// let ecc = Eccentricity::new_unchecked(1.5);
 /// let f = HyperbolicAnomaly::new(0.3);
 /// let m = mean_from_hyperbolic(f, ecc);
@@ -624,8 +624,8 @@ pub fn mean_from_hyperbolic(fa: HyperbolicAnomaly, ecc: Eccentricity) -> MeanAno
 /// # Examples
 ///
 /// ```
-/// use keplerian::anomaly::{hyperbolic_from_mean, mean_from_hyperbolic, AnomalyOptions, MeanAnomaly};
-/// use keplerian::Eccentricity;
+/// use apside::anomaly::{hyperbolic_from_mean, mean_from_hyperbolic, AnomalyOptions, MeanAnomaly};
+/// use apside::Eccentricity;
 /// let ecc = Eccentricity::new_unchecked(1.5);
 /// let m = MeanAnomaly::from_value(1.0);
 /// let f = hyperbolic_from_mean(m, ecc, AnomalyOptions::default()).unwrap();
@@ -646,7 +646,7 @@ pub fn hyperbolic_from_mean(
 /// # Examples
 ///
 /// ```
-/// use keplerian::anomaly::{true_from_parabolic, parabolic_from_true, TrueAnomaly};
+/// use apside::anomaly::{true_from_parabolic, parabolic_from_true, TrueAnomaly};
 /// let nu = TrueAnomaly::from_value(0.6);
 /// let d = parabolic_from_true(nu);
 /// let nu2 = true_from_parabolic(d);
@@ -662,7 +662,7 @@ pub fn true_from_parabolic(dp: ParabolicAnomaly) -> TrueAnomaly {
 /// # Examples
 ///
 /// ```
-/// use keplerian::anomaly::{parabolic_from_true, true_from_parabolic, TrueAnomaly};
+/// use apside::anomaly::{parabolic_from_true, true_from_parabolic, TrueAnomaly};
 /// let nu = TrueAnomaly::from_value(0.6);
 /// let d = parabolic_from_true(nu);
 /// assert!((d.value() - (0.6_f64 / 2.0).tan()).abs() < 1e-12);

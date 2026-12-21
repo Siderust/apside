@@ -1,7 +1,7 @@
 //! Property tests for typed anomaly conversions.
 
-use keplerian::anomaly::{eccentric_from_mean, mean_from_eccentric, AnomalyOptions, MeanAnomaly};
-use keplerian::Eccentricity;
+use apside::anomaly::{eccentric_from_mean, mean_from_eccentric, AnomalyOptions, MeanAnomaly};
+use apside::Eccentricity;
 use proptest::prelude::*;
 
 proptest! {

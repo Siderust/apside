@@ -1,8 +1,8 @@
 //! Example binary for elliptic Kepler solves.
 #![allow(clippy::print_stdout)]
 
-use keplerian::anomaly::{kepler_elliptic, AnomalyOptions, MeanAnomaly};
-use keplerian::Eccentricity;
+use apside::anomaly::{kepler_elliptic, AnomalyOptions, MeanAnomaly};
+use apside::Eccentricity;
 
 fn main() {
     let ecc = Eccentricity::new(0.2).unwrap();

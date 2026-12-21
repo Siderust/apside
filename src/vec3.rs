@@ -9,14 +9,14 @@
 //!
 //! ## Technical scope
 //! The functions are crate-private and operate only on raw arrays. Public APIs
-//! remain typed through `qtty` and `affn`.
+//! remain typed through `affn` geometry and [`apside::qtty`](crate::qtty) quantities.
 //!
 //! ## References
 //! - Battin, R. H. (1999). *An Introduction to the Mathematics and Methods of
 //!   Astrodynamics*.
 
 #[cfg(not(feature = "std"))]
-use qtty::Real;
+use crate::qtty::Real;
 
 /// Dot product of two raw 3-vectors.
 #[inline]

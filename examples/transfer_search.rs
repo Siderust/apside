@@ -2,14 +2,14 @@
 #![cfg(feature = "alloc")]
 #![allow(clippy::print_stdout)]
 
-use affn::cartesian::Position;
-use affn::centers::ReferenceCenter;
-use affn::frames::ReferenceFrame;
-use keplerian::lambert::LambertBranch;
-use keplerian::search::{lambert_search, CellOutcome, SearchGrid, TrajectoryProvider};
-use qtty::dynamics::GravitationalParameter;
-use qtty::length::Kilometer;
-use qtty::Second;
+use apside::affn::cartesian::Position;
+use apside::affn::centers::ReferenceCenter;
+use apside::affn::frames::ReferenceFrame;
+use apside::lambert::LambertBranch;
+use apside::qtty::dynamics::GravitationalParameter;
+use apside::qtty::length::Kilometer;
+use apside::qtty::Second;
+use apside::search::{lambert_search, CellOutcome, SearchGrid, TrajectoryProvider};
 
 #[derive(Debug, Copy, Clone)]
 struct Center;

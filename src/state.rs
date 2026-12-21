@@ -14,11 +14,11 @@
 //! ## References
 //! - Vallado, D. A. (2013). *Fundamentals of Astrodynamics and Applications*.
 
+use crate::qtty::dynamics::KmPerSecond;
+use crate::qtty::length::Kilometer;
 use affn::cartesian::{Position, Velocity};
 use affn::centers::ReferenceCenter;
 use affn::frames::ReferenceFrame;
-use qtty::dynamics::KmPerSecond;
-use qtty::length::Kilometer;
 
 /// A Cartesian state with typed center and frame markers.
 #[derive(Debug)]

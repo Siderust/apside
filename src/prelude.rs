@@ -4,7 +4,7 @@
 //! Convenience re-exports of the most commonly used public items.
 //!
 //! ```
-//! use keplerian::prelude::*;
+//! use apside::prelude::*;
 //! ```
 
 pub use crate::anomaly::{

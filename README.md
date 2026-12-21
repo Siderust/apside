@@ -1,13 +1,11 @@
-# keplerian
+# Apside
 
-[![Crates.io](https://img.shields.io/crates/v/keplerian)](https://crates.io/crates/keplerian)
-[![docs.rs](https://img.shields.io/docsrs/keplerian)](https://docs.rs/keplerian)
-[![CI](https://github.com/Siderust/keplerian/actions/workflows/ci.yml/badge.svg)](https://github.com/Siderust/keplerian/actions/workflows/ci.yml)
-[![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](https://github.com/Siderust/keplerian/blob/main/LICENSE)
+[![CI](https://github.com/Siderust/apside/actions/workflows/ci.yml/badge.svg)](https://github.com/Siderust/apside/actions/workflows/ci.yml)
+[![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](https://github.com/Siderust/apside/blob/main/LICENSE)
 
 Domain-agnostic Keplerian dynamics in Rust: typed anomaly solvers,
 classical elements, two-body propagation, Lambert transfers, and
-transfer/search helpers built only on [`qtty`] and [`affn`].
+transfer and search helpers.
 
 ## Scope
 
@@ -30,20 +28,23 @@ Out of scope:
 
 ## Crate boundary
 
-```text
-qtty   ─── typed quantities and units
-affn   ─── typed geometry, frames, centers
-   │
-   └──> keplerian
-```
+Import typed geometry, frames, and centers through `apside::affn` and
+units and quantities through `apside::qtty`. Apside alone is enough to use
+types such as `apside::affn::cartesian::Position` and
+`apside::qtty::Second`.
+
+Affn's derive macros require a direct [`affn`] dependency. Implement
+`apside::affn::frames::ReferenceFrame` and
+`apside::affn::centers::ReferenceCenter` directly to define custom frames
+and centers with Apside alone.
 
 ## Features
 
 | Feature | Default | Effect |
 |---|:---:|---|
-| `std` | yes | Standard library (implies `alloc`); forwards `qtty/std` and `affn/std`. |
-| `alloc` | no | Heap-backed APIs such as `Vec` search grids; forwards `qtty/alloc` and `affn/alloc`. |
-| `serde` | no | Serde derives for public data types (implies `alloc`). |
+| `std` | yes | Standard library (implies `alloc`). Enables `affn/std`. |
+| `alloc` | no | Heap-backed APIs such as `Vec` search grids. Enables `affn/alloc`. |
+| `serde` | no | Serde derives for public data types (implies `alloc`). Enables `affn/serde`. |
 
 Pure `core`-only builds use `--no-default-features`. Combine with `--features alloc` and/or `--features serde` as needed.
 
@@ -51,5 +52,4 @@ Pure `core`-only builds use `--no-default-features`. Combine with `--features al
 
 AGPL-3.0-only.
 
-[`qtty`]: https://crates.io/crates/qtty
 [`affn`]: https://crates.io/crates/affn
