@@ -1,9 +1,9 @@
 //! Example binary for Cartesian/element round-trips.
 #![allow(clippy::print_stdout)]
 
-use affn::cartesian::{Position, Velocity};
-use affn::centers::ReferenceCenter;
-use affn::frames::ReferenceFrame;
+use apside::affn::cartesian::{Position, Velocity};
+use apside::affn::centers::ReferenceCenter;
+use apside::affn::frames::ReferenceFrame;
 use apside::elements::KeplerianElements;
 use apside::qtty::dynamics::{GravitationalParameter, KmPerSecond};
 use apside::qtty::length::Kilometer;

@@ -28,11 +28,15 @@ Out of scope:
 
 ## Crate boundary
 
-Apside uses [`affn`] for typed geometry, frames, and centers. Import units
-and quantities through `apside::qtty` to use the same types as Apside and
-Affn. For example, `apside::qtty::Second` represents an elapsed duration and
-`apside::qtty::dynamics::GravitationalParameter` represents the central
-body's gravitational parameter.
+Import typed geometry, frames, and centers through `apside::affn` and
+units and quantities through `apside::qtty`. Apside alone is enough to use
+types such as `apside::affn::cartesian::Position` and
+`apside::qtty::Second`.
+
+Affn's derive macros require a direct [`affn`] dependency. Implement
+`apside::affn::frames::ReferenceFrame` and
+`apside::affn::centers::ReferenceCenter` directly to define custom frames
+and centers with Apside alone.
 
 ## Features
 

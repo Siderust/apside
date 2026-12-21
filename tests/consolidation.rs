@@ -1,5 +1,5 @@
 //! Regression tests for conic geometry projection and canonical anomalies.
-use affn::{conic::ConicKind, frames::ReferenceFrame};
+use apside::affn::{conic::ConicKind, frames::ReferenceFrame};
 use apside::qtty::{
     angular::{Radian, Radians},
     length::Kilometers,
@@ -207,7 +207,7 @@ fn cartesian_rotation_matches_independent_classical_reference() {
 
 #[derive(Clone, Copy, Debug)]
 struct TestCenter;
-impl affn::centers::ReferenceCenter for TestCenter {
+impl apside::affn::centers::ReferenceCenter for TestCenter {
     type Params = ();
 
     fn center_name() -> &'static str {

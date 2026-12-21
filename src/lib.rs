@@ -42,6 +42,11 @@ mod vec3;
 pub use eccentricity::Eccentricity;
 pub use error::KeplerError;
 
+/// Affine geometry, reference frames, and centers used by Apside.
+///
+/// Import these types through `apside::affn` when calling Apside APIs.
+pub use affn;
+
 /// The quantity and unit types shared by Apside and Affn.
 ///
 /// Import these types through `apside::qtty` when calling Apside APIs.

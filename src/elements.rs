@@ -107,7 +107,7 @@ impl<F: ReferenceFrame> KeplerianElements<F> {
     /// use apside::qtty::angular::Radians;
     /// use apside::qtty::length::Kilometers;
     ///
-    /// #[derive(Debug, Clone, Copy)] struct F; impl affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
+    /// #[derive(Debug, Clone, Copy)] struct F; impl apside::affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
     ///
     /// let el = KeplerianElements::<F>::new(
     ///     Kilometers::new(7000.0),
@@ -215,8 +215,8 @@ impl<F: ReferenceFrame> KeplerianElements<F> {
     /// use apside::qtty::length::Kilometers;
     /// use apside::qtty::dynamics::GravitationalParameter;
     ///
-    /// #[derive(Debug, Clone, Copy)] struct C; impl affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
-    /// #[derive(Debug, Clone, Copy)] struct F; impl affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
+    /// #[derive(Debug, Clone, Copy)] struct C; impl apside::affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
+    /// #[derive(Debug, Clone, Copy)] struct F; impl apside::affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
     ///
     /// // Circular orbit: radius equals semi-major axis at every true anomaly.
     /// let el = KeplerianElements::<F>::new(
@@ -284,10 +284,10 @@ impl<F: ReferenceFrame> KeplerianElements<F> {
     /// use apside::qtty::angular::Radians;
     /// use apside::qtty::length::Kilometers;
     /// use apside::qtty::dynamics::GravitationalParameter;
-    /// use affn::cartesian::{Position, Velocity};
+    /// use apside::affn::cartesian::{Position, Velocity};
     ///
-    /// #[derive(Debug, Clone, Copy)] struct C; impl affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
-    /// #[derive(Debug, Clone, Copy)] struct F; impl affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
+    /// #[derive(Debug, Clone, Copy)] struct C; impl apside::affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
+    /// #[derive(Debug, Clone, Copy)] struct F; impl apside::affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
     ///
     /// let pos = Position::new(7000.0, 0.0, 0.0);
     /// let vel = Velocity::new(0.0, 7.546, 0.0);

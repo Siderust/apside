@@ -1,7 +1,7 @@
 //! Integration tests for typed Lambert validation cases.
 
-use affn::cartesian::Position;
-use affn::frames::ICRS;
+use apside::affn::cartesian::Position;
+use apside::affn::frames::ICRS;
 use apside::lambert::{lambert, LambertBranch};
 use apside::qtty::dynamics::GravitationalParameter;
 use apside::qtty::length::Kilometer;

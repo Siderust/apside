@@ -1,8 +1,8 @@
 //! Integration tests for propagation invariants.
 
-use affn::cartesian::{Position, Velocity};
-use affn::centers::ReferenceCenter;
-use affn::frames::ReferenceFrame;
+use apside::affn::cartesian::{Position, Velocity};
+use apside::affn::centers::ReferenceCenter;
+use apside::affn::frames::ReferenceFrame;
 use apside::problem::KeplerProblem;
 use apside::qtty::dynamics::{GravitationalParameter, KmPerSecond};
 use apside::qtty::length::Kilometer;

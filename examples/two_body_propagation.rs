@@ -1,9 +1,9 @@
 //! Example binary for two-body propagation.
 #![allow(clippy::print_stdout)]
 
-use affn::cartesian::{Position, Velocity};
-use affn::centers::ReferenceCenter;
-use affn::frames::ReferenceFrame;
+use apside::affn::cartesian::{Position, Velocity};
+use apside::affn::centers::ReferenceCenter;
+use apside::affn::frames::ReferenceFrame;
 use apside::qtty::dynamics::{GravitationalParameter, KmPerSecond};
 use apside::qtty::length::Kilometer;
 use apside::qtty::Second;

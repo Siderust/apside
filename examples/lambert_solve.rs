@@ -1,8 +1,8 @@
 //! Example binary for a typed Lambert solve.
 #![allow(clippy::print_stdout)]
 
-use affn::cartesian::Position;
-use affn::frames::ICRS;
+use apside::affn::cartesian::Position;
+use apside::affn::frames::ICRS;
 use apside::lambert::{lambert, LambertBranch};
 use apside::qtty::dynamics::GravitationalParameter;
 use apside::qtty::length::Kilometer;

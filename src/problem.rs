@@ -66,8 +66,8 @@ impl<C: ReferenceCenter, F: ReferenceFrame> KeplerProblem<C, F> {
     /// use apside::problem::KeplerProblem;
     /// use apside::qtty::dynamics::GravitationalParameter;
     ///
-    /// #[derive(Debug, Clone, Copy)] struct C; impl affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
-    /// #[derive(Debug, Clone, Copy)] struct F; impl affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
+    /// #[derive(Debug, Clone, Copy)] struct C; impl apside::affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
+    /// #[derive(Debug, Clone, Copy)] struct F; impl apside::affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
     ///
     /// let mu = GravitationalParameter::new(398600.4418);
     /// let p = KeplerProblem::<C, F>::new(mu);
@@ -101,10 +101,10 @@ impl<C: ReferenceCenter, F: ReferenceFrame> KeplerProblem<C, F> {
     /// use apside::state::CartesianState;
     /// use apside::qtty::dynamics::GravitationalParameter;
     /// use apside::qtty::Second;
-    /// use affn::cartesian::{Position, Velocity};
+    /// use apside::affn::cartesian::{Position, Velocity};
     ///
-    /// #[derive(Debug, Clone, Copy)] struct C; impl affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
-    /// #[derive(Debug, Clone, Copy)] struct F; impl affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
+    /// #[derive(Debug, Clone, Copy)] struct C; impl apside::affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
+    /// #[derive(Debug, Clone, Copy)] struct F; impl apside::affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
     ///
     /// let mu = GravitationalParameter::new(398600.4418);
     /// // Exact circular speed at 7000 km ensures e ≈ 0 and a clean round-trip.

@@ -51,10 +51,10 @@ pub struct TypedLambertSolution<F: ReferenceFrame> {
 /// use apside::qtty::dynamics::GravitationalParameter;
 /// use apside::qtty::Second;
 /// use apside::qtty::length::Kilometer;
-/// use affn::cartesian::Position;
+/// use apside::affn::cartesian::Position;
 ///
-/// #[derive(Debug, Clone, Copy)] struct C; impl affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
-/// #[derive(Debug, Clone, Copy)] struct F; impl affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
+/// #[derive(Debug, Clone, Copy)] struct C; impl apside::affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
+/// #[derive(Debug, Clone, Copy)] struct F; impl apside::affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
 ///
 /// let r1 = Position::<C, F, Kilometer>::new(7000.0, 0.0, 0.0);
 /// let r2 = Position::<C, F, Kilometer>::new(0.0, 7000.0, 0.0);
@@ -107,10 +107,10 @@ where
 /// use apside::qtty::dynamics::GravitationalParameter;
 /// use apside::qtty::Second;
 /// use apside::qtty::length::Kilometer;
-/// use affn::cartesian::Position;
+/// use apside::affn::cartesian::Position;
 ///
-/// #[derive(Debug, Clone, Copy)] struct C; impl affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
-/// #[derive(Debug, Clone, Copy)] struct F; impl affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
+/// #[derive(Debug, Clone, Copy)] struct C; impl apside::affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
+/// #[derive(Debug, Clone, Copy)] struct F; impl apside::affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
 ///
 /// let r1 = Position::<C, F, Kilometer>::new(7000.0, 0.0, 0.0);
 /// let r2 = Position::<C, F, Kilometer>::new(0.0, 7000.0, 0.0);
