@@ -1,175 +1,179 @@
-//! Model-specific averaging provenance for instantaneous orbital coordinates.
+//! Typed provenance for averaged and instantaneous orbital coordinates.
 //!
-//! The payload S carries its representation, frame and center (for example
-//! Cartesian or equinoctial coordinates). E must identify an exact epoch
-//! including time scale. Use distinct marker types for distinct theories.
-//! A model adapter must check the complete context before using the payload.
-//! Construction asserts caller-supplied provenance and performs no averaging.
-//! See Brouwer (1959), Solution of the problem of artificial satellite theory,
-//! for an example of theory-dependent mean elements.
+//! A theory chooses its representation, continuous time scale and configuration.
+//! Only the coordinates carry the Affn frame and center. Model adapters must
+//! check the requested context before propagation or reconstruction. Creating
+//! a state asserts provenance supplied by the caller. It performs no averaging.
+//! See Brouwer (1959), *Solution of the problem of artificial satellite theory*.
 //!
-//! ```compile_fail
-//! use apside::semantics::{Mean, Osculating};
-//! fn wrong<S,E,M>(state: Mean<S,E,M>) -> Osculating<S,E> { state }
+//! A mean Cartesian state cannot serve as an instantaneous initial condition.
+//! ```compile_fail,E0308
+//! use apside::{affn::frames::ICRS, state::CartesianState, semantics::*};
+//! type State = CartesianState<(), ICRS>;
+//! fn wrong<M: MeanTheory<Coordinates=State, Scale=TT>>(s: Mean<M>) -> Osculating<State, TT> { s }
 //! ```
-//! ```compile_fail
-//! use apside::semantics::Mean;
-//! struct Sgp4;
-//! struct Dsst;
-//! fn wrong<S,E>(state: Mean<S,E,Sgp4>) -> Mean<S,E,Dsst> { state }
+//! Even theories sharing coordinates and time scale are distinct.
+//! ```compile_fail,E0308
+//! use apside::{affn::frames::ICRS, equinoctial::{Equinoctial,MeanLongitude}, semantics::*};
+//! type Elements = Equinoctial<(), ICRS, MeanLongitude>;
+//! fn wrong<A: MeanTheory<Coordinates=Elements>, B: MeanTheory<Coordinates=Elements>>(
+//!     state: Mean<A>, other: &MeanContext<B>,
+//! ) { let _ = state.checked(other, &()); }
 //! ```
-use core::marker::PhantomData;
+//! A model expecting mean longitude cannot accept true longitude.
+//! ```compile_fail,E0308
+//! use apside::{affn::frames::ICRS, equinoctial::{Equinoctial,MeanLongitude}, semantics::*};
+//! type Elements = Equinoctial<(), ICRS, MeanLongitude>;
+//! fn wrong<M: MeanTheory<Coordinates=Elements>>(x: Equinoctial<(), ICRS>, ctx: MeanContext<M>) {
+//!     let _ = Mean::<M>::new(x, ctx);
+//! }
+//! ```
+//! A Cartesian theory requires its own reference center and frame.
+//! ```compile_fail,E0308
+//! use apside::{affn::frames::{ICRS,ECEF}, state::CartesianState, semantics::*};
+//! fn wrong<M: MeanTheory<Coordinates=CartesianState<(),ICRS>>>(
+//!     x: CartesianState<(),ECEF>, ctx: MeanContext<M>,
+//! ) { let _ = Mean::<M>::new(x,ctx); }
+//! ```
+//! ```compile_fail,E0308
+//! use apside::{affn::{centers::NoCenter,frames::ICRS}, state::CartesianState, semantics::*};
+//! fn wrong<M: MeanTheory<Coordinates=CartesianState<(),ICRS>>>(
+//!     x: CartesianState<NoCenter,ICRS>, ctx: MeanContext<M>,
+//! ) { let _ = Mean::<M>::new(x,ctx); }
+//! ```
+use crate::{equinoctial::Equinoctial, state::CartesianState};
+use affn::{centers::ReferenceCenter, frames::ReferenceFrame};
+pub use tempoch_core::{ContinuousScale, Time, TAI, TT};
 
-/// Coordinates tangent to the physical trajectory at the given epoch.
-#[derive(Debug, Clone, Copy)]
-pub struct Osculating<S, E> {
-    /// Instantaneous coordinates with their static frame and center.
+/// Orbital coordinates expose their existing reference tags and dynamic origin.
+pub trait OrbitalCoordinates {
+    /// Origin marker from the representation.
+    type Center: ReferenceCenter;
+    /// Coordinate axes from the representation.
+    type Frame: ReferenceFrame;
+    /// Actual center parameters, including site data when applicable.
+    fn center_params(&self) -> &<Self::Center as ReferenceCenter>::Params;
+}
+
+impl<C: ReferenceCenter, F: ReferenceFrame> OrbitalCoordinates for CartesianState<C, F> {
+    type Center = C;
+    type Frame = F;
+    fn center_params(&self) -> &C::Params {
+        self.position.center_params()
+    }
+}
+
+impl<C: ReferenceCenter<Params = ()>, F: ReferenceFrame, L> OrbitalCoordinates
+    for Equinoctial<C, F, L>
+{
+    type Center = C;
+    type Frame = F;
+    fn center_params(&self) -> &() {
+        &()
+    }
+}
+
+/// Instantaneous coordinates tangent to the physical trajectory.
+/// A continuous scale is mandatory, including for Cartesian states.
+///
+/// ```compile_fail,E0308
+/// use apside::{affn::frames::ICRS, state::CartesianState, semantics::*};
+/// type State = CartesianState<(), ICRS>;
+/// fn wrong(s: Osculating<State, TAI>) -> Osculating<State, TT> { s }
+/// ```
+pub struct Osculating<S: OrbitalCoordinates, T: ContinuousScale> {
+    /// Instantaneous coordinates.
     pub coordinates: S,
-    /// Epoch including time scale.
-    pub epoch: E,
+    /// Epoch on the specified scale.
+    pub epoch: Time<T>,
 }
 
-/// Averaging contract for theory marker M. Use canonical, versioned IDs
-/// for runtime choices. Perturbations are a model-defined bit mask (zero
-/// means none). Truncation is the model's retained expansion order.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct MeanContext<E, M> {
-    /// Epoch and scale, compared exactly.
-    pub epoch: E,
-    /// Theory revision and averaging convention.
-    pub convention: &'static str,
-    /// Identity of remaining model settings including gravity constants.
-    pub configuration: &'static str,
-    /// Effective perturbations after model selection.
-    pub perturbations: u64,
-    /// Retained order under this convention.
-    pub truncation: u16,
-    /// Runtime realization of the reference frame.
-    pub frame: &'static str,
-    /// Runtime identity of the origin.
-    pub center: &'static str,
-    theory: PhantomData<M>,
+/// One averaging convention. Use a distinct implementation per theory.
+///
+/// Include effective perturbations, truncation orders, gravity constants
+/// and any dynamic frame realization in the configuration as appropriate.
+/// Validate their physical domain and agreement with the coordinates.
+/// Compatibility must account for every setting affecting the model.
+pub trait MeanTheory {
+    /// Required representation including its reference tags and longitude convention.
+    type Coordinates: OrbitalCoordinates;
+    /// Continuous scale used to interpret the averaging epoch.
+    type Scale: ContinuousScale;
+    /// Theory-specific scientific inputs.
+    type Configuration;
+    /// Whether these inputs apply to these coordinates at this epoch.
+    fn valid(coordinates: &Self::Coordinates, context: &MeanContext<Self>) -> bool;
+    /// Whether the requested configuration can consume the stored state.
+    fn compatible(stored: &Self::Configuration, requested: &Self::Configuration) -> bool;
 }
 
-/// Incomplete or incompatible scientific provenance.
+/// Epoch and effective scientific settings for one theory.
+/// The configuration owns any runtime frame realization (for example
+/// ICRF2 versus ICRF3). The static frame comes from the coordinates.
+pub struct MeanContext<M: MeanTheory + ?Sized> {
+    /// Exact split-second epoch on the theory's scale.
+    pub epoch: Time<M::Scale>,
+    /// Effective inputs used in the averaging process.
+    pub configuration: M::Configuration,
+}
+
+/// Reason a requested model operation cannot consume a mean state.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum ContextError {
-    /// Empty identifiers cannot establish compatibility.
-    #[error("missing model or reference identifier")]
-    Missing,
-    /// At least one required context component differs.
-    #[error("incompatible mean state context")]
-    Mismatch,
+    /// The theory rejected the inputs for these coordinates.
+    #[error("invalid averaging inputs")]
+    Invalid,
+    /// Requested and recorded epochs differ.
+    #[error("epoch mismatch")]
+    Epoch,
+    /// The runtime parameters of the origin differ.
+    #[error("center parameter mismatch")]
+    Center,
+    /// Model settings are incompatible.
+    #[error("incompatible averaging configuration")]
+    Configuration,
 }
 
-impl<E, M> MeanContext<E, M> {
-    /// Identify an averaging convention and its effective configuration.
-    pub fn new(
-        epoch: E,
-        convention: &'static str,
-        configuration: &'static str,
-        perturbations: u64,
-        truncation: u16,
-        frame: &'static str,
-        center: &'static str,
-    ) -> Result<Self, ContextError> {
-        let context = Self {
-            epoch,
-            convention,
-            configuration,
-            perturbations,
-            truncation,
-            frame,
-            center,
-            theory: PhantomData,
-        };
-        context.validate()?;
-        Ok(context)
-    }
-    fn validate(&self) -> Result<(), ContextError> {
-        if [self.convention, self.configuration, self.frame, self.center]
-            .iter()
-            .any(|id| id.trim().is_empty())
-        {
-            return Err(ContextError::Missing);
+/// Already averaged coordinates, accessible only through a compatible request.
+pub struct Mean<M: MeanTheory> {
+    coordinates: M::Coordinates,
+    context: MeanContext<M>,
+}
+
+impl<M: MeanTheory> Mean<M> {
+    /// Validate the supplied scientific context before accepting coordinates.
+    pub fn new(coordinates: M::Coordinates, context: MeanContext<M>) -> Result<Self, ContextError> {
+        if !M::valid(&coordinates, &context) {
+            return Err(ContextError::Invalid);
         }
-        Ok(())
-    }
-}
-
-/// Coordinates averaged under exactly one model. Access requires a matching
-/// context, even when two theories use identical numeric representations.
-#[derive(Clone, Copy)]
-pub struct Mean<S, E, M> {
-    coordinates: S,
-    context: MeanContext<E, M>,
-}
-
-impl<S, E: Eq, M: Eq> Mean<S, E, M> {
-    /// Attach explicit model provenance to already averaged coordinates.
-    pub fn new(coordinates: S, context: MeanContext<E, M>) -> Result<Self, ContextError> {
-        context.validate()?;
         Ok(Self {
             coordinates,
             context,
         })
     }
-    /// Inspect the actual configuration for reporting or diagnostics.
-    pub fn context(&self) -> &MeanContext<E, M> {
+    /// Inspect the stored epoch and configuration.
+    pub fn context(&self) -> &MeanContext<M> {
         &self.context
     }
-    /// Borrow coordinates for a model operation only after exact comparison.
-    pub fn checked(&self, expected: &MeanContext<E, M>) -> Result<&S, ContextError> {
-        expected.validate()?;
-        if expected != &self.context {
-            return Err(ContextError::Mismatch);
+    /// Require the same epoch, dynamic center and compatible theory settings.
+    /// Pass `&()` for a center fully determined by its type.
+    pub fn checked(
+        &self,
+        expected: &MeanContext<M>,
+        center: &<<M::Coordinates as OrbitalCoordinates>::Center as ReferenceCenter>::Params,
+    ) -> Result<&M::Coordinates, ContextError> {
+        if self.context.epoch != expected.epoch {
+            return Err(ContextError::Epoch);
+        }
+        if self.coordinates.center_params() != center {
+            return Err(ContextError::Center);
+        }
+        if !M::valid(&self.coordinates, expected) {
+            return Err(ContextError::Invalid);
+        }
+        if !M::compatible(&self.context.configuration, &expected.configuration) {
+            return Err(ContextError::Configuration);
         }
         Ok(&self.coordinates)
-    }
-}
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[derive(Clone, Copy, Eq, PartialEq)]
-    struct Theory;
-    #[test]
-    fn every_context_component_is_required() {
-        let context =
-            MeanContext::<_, Theory>::new(42, "v1", "constants-A", 3, 2, "ICRS", "Earth").unwrap();
-        let mean = Mean::new(7, context).unwrap();
-        assert_eq!(mean.checked(&context), Ok(&7));
-        for changed in [
-            MeanContext {
-                epoch: 43,
-                ..context
-            },
-            MeanContext {
-                convention: "v2",
-                ..context
-            },
-            MeanContext {
-                configuration: "constants-B",
-                ..context
-            },
-            MeanContext {
-                perturbations: 1,
-                ..context
-            },
-            MeanContext {
-                truncation: 3,
-                ..context
-            },
-            MeanContext {
-                frame: "GCRS",
-                ..context
-            },
-            MeanContext {
-                center: "Moon",
-                ..context
-            },
-        ] {
-            assert_eq!(mean.checked(&changed), Err(ContextError::Mismatch));
-        }
-        assert!(MeanContext::<_, Theory>::new(0, " ", "x", 0, 0, "f", "c").is_err());
     }
 }

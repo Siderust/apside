@@ -32,6 +32,7 @@ pub mod error;
 pub mod lambert;
 pub mod prelude;
 pub mod problem;
+#[cfg(feature = "mean-state")]
 pub mod semantics;
 pub mod state;
 pub mod transfer;

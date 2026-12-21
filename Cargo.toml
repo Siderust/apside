@@ -11,11 +11,13 @@ categories = ["science", "mathematics", "aerospace", "no-std"]
 
 [features]
 default = ["std"]
-std = ["alloc", "affn/std"]
+mean-state = ["alloc", "dep:tempoch-core"]
+std = ["alloc", "affn/std", "proptest/default"]
 alloc = ["affn/alloc"]
 serde = ["dep:serde", "alloc", "affn/serde"]
 
 [dependencies]
+tempoch-core = { version = "0.12.1", default-features = false, features = ["alloc"], optional = true }
 affn = { version = "0.13", default-features = false, features = ["astro"] }
 # Enable the orbital dynamics aliases in Affn's qtty re-export.
 qtty = { version = "0.10", default-features = false, features = ["satellite"] }
@@ -23,7 +25,12 @@ thiserror = { version = "2", default-features = false }
 serde = { version = "1.0", default-features = false, features = ["derive", "alloc"], optional = true }
 
 [dev-dependencies]
-proptest = "1.4"
+# Keep num-traits/std out of Tempoch via dev-feature unification.
+proptest = { version = "1.4", default-features = false, features = ["alloc", "no_std"] }
+
+[[example]]
+name = "mean_context"
+required-features = ["mean-state"]
 
 [[example]]
 name = "transfer_search"
