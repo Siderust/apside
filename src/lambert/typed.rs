@@ -5,7 +5,7 @@
 //! positions in a fixed frame and central field.
 //!
 //! ## Technical scope
-//! Public functions consume typed `affn` positions, typed `qtty::Second` time
+//! Public functions consume typed `affn` positions, typed `affn::qtty::Second` time
 //! of flight, and a typed gravitational parameter. The raw numeric backend is
 //! kept crate-private.
 //!
@@ -15,9 +15,9 @@
 use affn::cartesian::{Position, Velocity};
 use affn::centers::ReferenceCenter;
 use affn::frames::ReferenceFrame;
-use qtty::dynamics::{GravitationalParameter, KmPerSecond};
-use qtty::length::Kilometer;
-use qtty::Second;
+use affn::qtty::dynamics::{GravitationalParameter, KmPerSecond};
+use affn::qtty::length::Kilometer;
+use affn::qtty::Second;
 
 use super::error::LambertError;
 use super::izzo::{
@@ -48,9 +48,9 @@ pub struct TypedLambertSolution<F: ReferenceFrame> {
 ///
 /// ```
 /// use keplerian::lambert::{lambert, LambertBranch};
-/// use qtty::dynamics::GravitationalParameter;
-/// use qtty::Second;
-/// use qtty::length::Kilometer;
+/// use affn::qtty::dynamics::GravitationalParameter;
+/// use affn::qtty::Second;
+/// use affn::qtty::length::Kilometer;
 /// use affn::cartesian::Position;
 ///
 /// #[derive(Debug, Clone, Copy)] struct C; impl affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
@@ -104,9 +104,9 @@ where
 ///
 /// ```
 /// use keplerian::lambert::{lambert_n_rev, LambertBranch, NRevBranch};
-/// use qtty::dynamics::GravitationalParameter;
-/// use qtty::Second;
-/// use qtty::length::Kilometer;
+/// use affn::qtty::dynamics::GravitationalParameter;
+/// use affn::qtty::Second;
+/// use affn::qtty::length::Kilometer;
 /// use affn::cartesian::Position;
 ///
 /// #[derive(Debug, Clone, Copy)] struct C; impl affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }

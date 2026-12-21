@@ -12,18 +12,18 @@ categories = ["science", "mathematics", "aerospace", "no-std"]
 
 [features]
 default = ["std"]
-std = ["alloc", "qtty/std", "affn/std"]
-alloc = ["qtty/alloc", "affn/alloc"]
-serde = ["dep:serde", "alloc", "qtty/serde", "affn/serde"]
+std = ["alloc", "affn/std"]
+alloc = ["affn/alloc"]
+serde = ["dep:serde", "alloc", "affn/serde"]
 
 [dependencies]
-qtty = { version = "0.8", default-features = false, features = ["satellite"] }
-affn = { version = "0.12.1", default-features = false, features = ["astro"] }
+affn = { version = "0.13", default-features = false, features = ["astro"] }
+# Use affn::qtty for all quantity types. This entry enables satellite aliases.
+qtty = { version = "0.10", default-features = false, features = ["satellite"] }
 thiserror = { version = "2", default-features = false }
 serde = { version = "1.0", default-features = false, features = ["derive", "alloc"], optional = true }
 
 [dev-dependencies]
-approx = "0.5"
 proptest = "1.4"
 
 [[example]]

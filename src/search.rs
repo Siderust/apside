@@ -8,7 +8,7 @@
 //! departure epochs and flight times supplied by the caller.
 //!
 //! ## Technical scope
-//! Search inputs and outputs remain typed through `affn` and `qtty`. The module
+//! Search inputs and outputs remain typed through `affn` and `affn::qtty`. The module
 //! is enabled only with the `alloc` feature because it stores `Vec`-backed grids.
 //!
 //! ## References
@@ -19,11 +19,11 @@ use alloc::vec::Vec;
 use affn::cartesian::{Position, Velocity};
 use affn::centers::ReferenceCenter;
 use affn::frames::ReferenceFrame;
-use qtty::dynamics::{GravitationalParameter, KmPerSecond, KmPerSeconds};
-use qtty::length::Kilometer;
+use affn::qtty::dynamics::{GravitationalParameter, KmPerSecond, KmPerSeconds};
+use affn::qtty::length::Kilometer;
 #[cfg(not(feature = "std"))]
-use qtty::Real;
-use qtty::Second;
+use affn::qtty::Real;
+use affn::qtty::Second;
 
 use crate::lambert::{lambert, LambertBranch, LambertError};
 

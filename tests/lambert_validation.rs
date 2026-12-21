@@ -2,10 +2,10 @@
 
 use affn::cartesian::Position;
 use affn::frames::ICRS;
+use affn::qtty::dynamics::GravitationalParameter;
+use affn::qtty::length::Kilometer;
+use affn::qtty::Second;
 use keplerian::lambert::{lambert, LambertBranch};
-use qtty::dynamics::GravitationalParameter;
-use qtty::length::Kilometer;
-use qtty::Second;
 
 #[test]
 fn vallado_example_7_5() {

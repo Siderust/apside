@@ -7,7 +7,7 @@
 
 Domain-agnostic Keplerian dynamics in Rust: typed anomaly solvers,
 classical elements, two-body propagation, Lambert transfers, and
-transfer/search helpers built only on [`qtty`] and [`affn`].
+transfer/search helpers built on [`affn`] geometry and [`affn::qtty`] quantities.
 
 ## Scope
 
@@ -30,20 +30,18 @@ Out of scope:
 
 ## Crate boundary
 
-```text
-qtty   ─── typed quantities and units
-affn   ─── typed geometry, frames, centers
-   │
-   └──> keplerian
-```
+Keplerian uses [`affn`] for typed geometry, frames, and centers. Use
+[`affn::qtty`] for quantities passed to its APIs so they share Affn's unit
+types. If you declare these dependencies directly, use Affn 0.13 and a
+compatible qtty 0.10 release.
 
 ## Features
 
 | Feature | Default | Effect |
 |---|:---:|---|
-| `std` | yes | Standard library (implies `alloc`); forwards `qtty/std` and `affn/std`. |
-| `alloc` | no | Heap-backed APIs such as `Vec` search grids; forwards `qtty/alloc` and `affn/alloc`. |
-| `serde` | no | Serde derives for public data types (implies `alloc`). |
+| `std` | yes | Standard library (implies `alloc`). Enables `affn/std`. |
+| `alloc` | no | Heap-backed APIs such as `Vec` search grids. Enables `affn/alloc`. |
+| `serde` | no | Serde derives for public data types (implies `alloc`). Enables `affn/serde`. |
 
 Pure `core`-only builds use `--no-default-features`. Combine with `--features alloc` and/or `--features serde` as needed.
 
@@ -51,5 +49,5 @@ Pure `core`-only builds use `--no-default-features`. Combine with `--features al
 
 AGPL-3.0-only.
 
-[`qtty`]: https://crates.io/crates/qtty
 [`affn`]: https://crates.io/crates/affn
+[`affn::qtty`]: https://docs.rs/affn/0.13.0/affn/#units-via-qtty

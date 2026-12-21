@@ -4,10 +4,10 @@
 use affn::cartesian::{Position, Velocity};
 use affn::centers::ReferenceCenter;
 use affn::frames::ReferenceFrame;
+use affn::qtty::dynamics::{GravitationalParameter, KmPerSecond};
+use affn::qtty::length::Kilometer;
 use keplerian::elements::KeplerianElements;
 use keplerian::state::CartesianState;
-use qtty::dynamics::{GravitationalParameter, KmPerSecond};
-use qtty::length::Kilometer;
 
 #[derive(Debug, Copy, Clone)]
 struct Center;

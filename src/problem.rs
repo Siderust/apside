@@ -10,7 +10,7 @@
 //!
 //! ## Technical scope
 //! [`KeplerProblem`] stores a typed gravitational parameter and propagates
-//! [`crate::state::CartesianState`] by a typed elapsed [`qtty::Second`].
+//! [`crate::state::CartesianState`] by a typed elapsed [`affn::qtty::Second`].
 //!
 //! ## References
 //! - Battin, R. H. (1999). *An Introduction to the Mathematics and Methods of
@@ -21,10 +21,10 @@ use core::marker::PhantomData;
 
 use affn::centers::ReferenceCenter;
 use affn::frames::ReferenceFrame;
-use qtty::dynamics::GravitationalParameter;
+use affn::qtty::dynamics::GravitationalParameter;
 #[cfg(not(feature = "std"))]
-use qtty::Real;
-use qtty::Second;
+use affn::qtty::Real;
+use affn::qtty::Second;
 
 use crate::anomaly::{
     hyperbolic_from_mean, hyperbolic_from_true, mean_from_hyperbolic, mean_from_true,
@@ -64,7 +64,7 @@ impl<C: ReferenceCenter, F: ReferenceFrame> KeplerProblem<C, F> {
     ///
     /// ```
     /// use keplerian::problem::KeplerProblem;
-    /// use qtty::dynamics::GravitationalParameter;
+    /// use affn::qtty::dynamics::GravitationalParameter;
     ///
     /// #[derive(Debug, Clone, Copy)] struct C; impl affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
     /// #[derive(Debug, Clone, Copy)] struct F; impl affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
@@ -99,8 +99,8 @@ impl<C: ReferenceCenter, F: ReferenceFrame> KeplerProblem<C, F> {
     /// ```
     /// use keplerian::problem::KeplerProblem;
     /// use keplerian::state::CartesianState;
-    /// use qtty::dynamics::GravitationalParameter;
-    /// use qtty::Second;
+    /// use affn::qtty::dynamics::GravitationalParameter;
+    /// use affn::qtty::Second;
     /// use affn::cartesian::{Position, Velocity};
     ///
     /// #[derive(Debug, Clone, Copy)] struct C; impl affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
@@ -166,8 +166,8 @@ impl<C: ReferenceCenter, F: ReferenceFrame> KeplerProblem<C, F> {
 mod tests {
     use super::*;
     use affn::cartesian::{Position, Velocity};
-    use qtty::dynamics::KmPerSecond;
-    use qtty::length::Kilometer;
+    use affn::qtty::dynamics::KmPerSecond;
+    use affn::qtty::length::Kilometer;
 
     use crate::state::CartesianState;
     use crate::transfer::{specific_angular_momentum, specific_orbital_energy};

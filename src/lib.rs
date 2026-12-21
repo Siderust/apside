@@ -8,8 +8,8 @@
 //! solving, Keplerian elements, Lambert transfers, and transfer invariants.
 //!
 //! ## Technical scope
-//! Public APIs depend only on `qtty` and `affn`; no time-scale or astronomy
-//! orchestration types are introduced here.
+//! Public APIs use `affn` geometry and `affn::qtty` quantities for
+//! domain-agnostic orbital dynamics.
 //!
 //! ## References
 //! - Battin, R. H. (1999). *An Introduction to the Mathematics and Methods of

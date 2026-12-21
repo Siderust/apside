@@ -20,9 +20,9 @@
 
 use core::f64::consts::PI;
 
-use qtty::angular::Radians;
+use affn::qtty::angular::Radians;
 #[cfg(not(feature = "std"))]
-use qtty::{Real, Scalar, Transcendental};
+use affn::qtty::{Real, Scalar, Transcendental};
 
 use crate::eccentricity::Eccentricity;
 
@@ -34,7 +34,7 @@ use crate::eccentricity::Eccentricity;
 ///
 /// ```
 /// use keplerian::anomaly::MeanAnomaly;
-/// use qtty::angular::Radians;
+/// use affn::qtty::angular::Radians;
 /// let m = MeanAnomaly::new(Radians::new(1.0));
 /// assert_eq!(m.value(), 1.0);
 /// ```
@@ -74,7 +74,7 @@ impl MeanAnomaly {
 ///
 /// ```
 /// use keplerian::anomaly::TrueAnomaly;
-/// use qtty::angular::Radians;
+/// use affn::qtty::angular::Radians;
 /// let nu = TrueAnomaly::new(Radians::new(0.5));
 /// assert_eq!(nu.value(), 0.5);
 /// ```
@@ -114,7 +114,7 @@ impl TrueAnomaly {
 ///
 /// ```
 /// use keplerian::anomaly::EccentricAnomaly;
-/// use qtty::angular::Radians;
+/// use affn::qtty::angular::Radians;
 /// let ea = EccentricAnomaly::new(Radians::new(1.2));
 /// assert_eq!(ea.value(), 1.2);
 /// ```

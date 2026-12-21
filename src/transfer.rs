@@ -10,7 +10,7 @@
 //!
 //! ## Technical scope
 //! Public functions consume typed states and typed quantities. Returned orbital
-//! invariants use dedicated `qtty::dynamics` aliases for specific energy and
+//! invariants use dedicated `affn::qtty::dynamics` aliases for specific energy and
 //! specific angular momentum.
 //!
 //! ## References
@@ -19,13 +19,13 @@
 
 use affn::centers::ReferenceCenter;
 use affn::frames::ReferenceFrame;
-use qtty::dynamics::{
+use affn::qtty::dynamics::{
     GravitationalParameter, KmPerSeconds, SpecificAngularMomentum, SpecificOrbitalEnergy,
 };
-use qtty::length::Kilometers;
+use affn::qtty::length::Kilometers;
 #[cfg(not(feature = "std"))]
-use qtty::Real;
-use qtty::Second;
+use affn::qtty::Real;
+use affn::qtty::Second;
 
 use crate::problem::KeplerProblem;
 use crate::state::CartesianState;
@@ -68,8 +68,8 @@ pub struct HohmannResult {
 /// ```
 /// use keplerian::problem::KeplerProblem;
 /// use keplerian::transfer::orbital_period;
-/// use qtty::dynamics::GravitationalParameter;
-/// use qtty::length::Kilometers;
+/// use affn::qtty::dynamics::GravitationalParameter;
+/// use affn::qtty::length::Kilometers;
 ///
 /// #[derive(Debug, Clone, Copy)] struct C; impl affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
 /// #[derive(Debug, Clone, Copy)] struct F; impl affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
@@ -97,8 +97,8 @@ pub fn orbital_period<C: ReferenceCenter, F: ReferenceFrame>(
 /// ```
 /// use keplerian::transfer::specific_orbital_energy;
 /// use keplerian::state::CartesianState;
-/// use qtty::dynamics::{GravitationalParameter, KmPerSecond};
-/// use qtty::length::Kilometer;
+/// use affn::qtty::dynamics::{GravitationalParameter, KmPerSecond};
+/// use affn::qtty::length::Kilometer;
 /// use affn::cartesian::{Position, Velocity};
 ///
 /// #[derive(Debug, Clone, Copy)] struct C; impl affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
@@ -172,8 +172,8 @@ pub fn specific_angular_momentum<C: ReferenceCenter, F: ReferenceFrame>(
 ///
 /// ```
 /// use keplerian::transfer::hohmann_delta_v;
-/// use qtty::dynamics::GravitationalParameter;
-/// use qtty::length::Kilometers;
+/// use affn::qtty::dynamics::GravitationalParameter;
+/// use affn::qtty::length::Kilometers;
 ///
 /// let mu = GravitationalParameter::new(398600.4418);
 /// let h = hohmann_delta_v(mu, Kilometers::new(6678.0), Kilometers::new(42164.0));
@@ -209,8 +209,8 @@ pub fn hohmann_delta_v(
 ///
 /// ```
 /// use keplerian::transfer::vis_viva_speed;
-/// use qtty::dynamics::GravitationalParameter;
-/// use qtty::length::Kilometers;
+/// use affn::qtty::dynamics::GravitationalParameter;
+/// use affn::qtty::length::Kilometers;
 ///
 /// let mu = GravitationalParameter::new(398600.4418);
 /// let v = vis_viva_speed(mu, Kilometers::new(6678.0), Kilometers::new(6678.0));
@@ -227,8 +227,8 @@ pub fn vis_viva_speed(mu: GravitationalParameter, r: Kilometers, a: Kilometers) 
 ///
 /// ```
 /// use keplerian::transfer::{escape_speed, vis_viva_speed};
-/// use qtty::dynamics::GravitationalParameter;
-/// use qtty::length::Kilometers;
+/// use affn::qtty::dynamics::GravitationalParameter;
+/// use affn::qtty::length::Kilometers;
 ///
 /// let mu = GravitationalParameter::new(398600.4418);
 /// let r = Kilometers::new(6678.0);
@@ -251,8 +251,8 @@ pub fn escape_speed(mu: GravitationalParameter, r: Kilometers) -> KmPerSeconds {
 /// ```
 /// use keplerian::problem::KeplerProblem;
 /// use keplerian::transfer::try_orbital_period;
-/// use qtty::dynamics::GravitationalParameter;
-/// use qtty::length::Kilometers;
+/// use affn::qtty::dynamics::GravitationalParameter;
+/// use affn::qtty::length::Kilometers;
 ///
 /// #[derive(Debug, Clone, Copy)] struct C; impl affn::centers::ReferenceCenter for C { type Params = (); fn center_name() -> &'static str { "C" } }
 /// #[derive(Debug, Clone, Copy)] struct F; impl affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
@@ -290,8 +290,8 @@ pub fn try_orbital_period<C: ReferenceCenter, F: ReferenceFrame>(
 ///
 /// ```
 /// use keplerian::transfer::try_hohmann_delta_v;
-/// use qtty::dynamics::GravitationalParameter;
-/// use qtty::length::Kilometers;
+/// use affn::qtty::dynamics::GravitationalParameter;
+/// use affn::qtty::length::Kilometers;
 ///
 /// let h = try_hohmann_delta_v(
 ///     GravitationalParameter::new(398600.4418),
@@ -334,8 +334,8 @@ pub fn try_hohmann_delta_v(
 ///
 /// ```
 /// use keplerian::transfer::try_vis_viva_speed;
-/// use qtty::dynamics::GravitationalParameter;
-/// use qtty::length::Kilometers;
+/// use affn::qtty::dynamics::GravitationalParameter;
+/// use affn::qtty::length::Kilometers;
 ///
 /// let v = try_vis_viva_speed(
 ///     GravitationalParameter::new(398600.4418),
@@ -378,8 +378,8 @@ pub fn try_vis_viva_speed(
 ///
 /// ```
 /// use keplerian::transfer::try_escape_speed;
-/// use qtty::dynamics::GravitationalParameter;
-/// use qtty::length::Kilometers;
+/// use affn::qtty::dynamics::GravitationalParameter;
+/// use affn::qtty::length::Kilometers;
 ///
 /// let v = try_escape_speed(
 ///     GravitationalParameter::new(398600.4418),
@@ -410,8 +410,8 @@ pub fn try_escape_speed(
 mod tests {
     use super::*;
     use affn::cartesian::{Position, Velocity};
-    use qtty::dynamics::KmPerSecond;
-    use qtty::length::Kilometer;
+    use affn::qtty::dynamics::KmPerSecond;
+    use affn::qtty::length::Kilometer;
 
     #[derive(Debug, Copy, Clone)]
     struct C;
