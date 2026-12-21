@@ -12,7 +12,7 @@ categories = ["science", "mathematics", "aerospace", "no-std"]
 [features]
 default = ["std"]
 maneuvers = ["alloc", "dep:principia", "dep:tempoch-core"]
-std = ["alloc", "affn/std", "principia?/std", "proptest/default"]
+std = ["alloc", "affn/std", "proptest/default"]
 alloc = ["affn/alloc"]
 serde = ["dep:serde", "alloc", "affn/serde"]
 
