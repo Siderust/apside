@@ -24,6 +24,8 @@
 #[cfg(feature = "alloc")]
 extern crate alloc;
 
+#[cfg(feature = "maneuvers")]
+pub mod alignment;
 pub mod anomaly;
 pub mod eccentricity;
 pub mod elements;
