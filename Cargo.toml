@@ -21,7 +21,7 @@ tempoch-core = { version = "0.12.1", default-features = false, features = ["allo
 affn = { version = "0.13", default-features = false, features = ["astro"] }
 # Enable the orbital dynamics aliases in Affn's qtty re-export.
 qtty = { version = "0.10", default-features = false, features = ["satellite"] }
-principia = { git = "https://github.com/Siderust/principia", rev = "8b07d6b7ae1465c5a24dc5ad221d5069aead8fbf", default-features = false, features = ["astro"], optional = true }
+principia = { version = "0.8.0", default-features = false, features = ["astro", "alloc"], optional = true }
 thiserror = { version = "2", default-features = false }
 serde = { version = "1.0", default-features = false, features = ["derive", "alloc"], optional = true }
 

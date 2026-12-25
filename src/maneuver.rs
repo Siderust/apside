@@ -110,14 +110,9 @@ impl<C: ReferenceCenter, F: InertialFrame, S: ContinuousScale> EventState<C, F, 
         direction: Direction<B>,
         provider: &impl AttitudeProvider<B, F, S>,
     ) -> Result<Direction<F>, ManeuverError> {
-        let epoch = self.epoch();
-        let sample = provider
-            .orientation(epoch)
+        let map = principia::frames::orientation(self.epoch(), provider)
             .map_err(|_| ManeuverError::Unavailable)?;
-        if sample.epoch != epoch {
-            return Err(ManeuverError::Unavailable);
-        }
-        Ok(sample.body_to_inertial.apply_direction(direction))
+        Ok(map.apply_direction(direction))
     }
 }
 

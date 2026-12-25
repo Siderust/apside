@@ -315,11 +315,13 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "principia"
-version = "0.7.1"
-source = "git+https://github.com/Siderust/principia?rev=8b07d6b7ae1465c5a24dc5ad221d5069aead8fbf#8b07d6b7ae1465c5a24dc5ad221d5069aead8fbf"
+version = "0.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d36396d9176d736ff4e678e3763a5db848c68ca5d077d2b016559fb554a4eae4"
 dependencies = [
  "affn",
  "qtty",
+ "sinum",
  "tempoch-core",
 ]
 
@@ -568,6 +570,15 @@ dependencies = [
  "sha2",
  "toml",
  "walkdir",
+]
+
+[[package]]
+name = "sinum"
+version = "0.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "eecfb3d4432c2ba0ca3a48b8ace88c41d45ceb7ab46500c63d64933b2850601d"
+dependencies = [
+ "qtty",
 ]
 
 [[package]]
