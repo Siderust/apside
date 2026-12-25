@@ -32,6 +32,8 @@ pub mod error;
 pub mod lambert;
 pub mod prelude;
 pub mod problem;
+#[cfg(feature = "maneuvers")]
+pub mod sequence;
 pub mod state;
 pub mod transfer;
 
