@@ -30,6 +30,7 @@ pub mod elements;
 pub mod equinoctial;
 pub mod error;
 pub mod lambert;
+pub mod perturbation;
 pub mod prelude;
 pub mod problem;
 pub mod state;
@@ -37,6 +38,8 @@ pub mod transfer;
 
 #[cfg(feature = "alloc")]
 pub mod search;
+
+pub mod variation;
 
 mod vec3;
 
