@@ -196,3 +196,40 @@ fn equinoctial_configuration_is_theory_specific() {
         ContextError::Invalid
     );
 }
+
+#[test]
+fn osculating_state_preserves_principia_epoch_and_origin() {
+    use apside::semantics::Osculating;
+    use principia::{state::Acceleration, DynamicsState, StateDerivative};
+
+    let height = Some(Kilometers::new(1.));
+    let initial: Osculating<CartesianState<Site, ICRS>, TAI> = Osculating {
+        epoch: Time::try_from_raw_j2000_seconds_split(Second::new(800_000_000.), Second::new(1e-9))
+            .unwrap(),
+        coordinates: CartesianState::new(
+            Position::new_with_params(height, 7000., 0., 0.),
+            Velocity::new(0., 7.5, 0.),
+        ),
+    };
+    let motion = DynamicsState::try_new(
+        initial.epoch,
+        initial.coordinates.position,
+        initial.coordinates.velocity,
+    )
+    .unwrap();
+    // Constant velocity makes this step exact and isolates the representation change.
+    let dt = Second::new(2.);
+    let derivative = StateDerivative::new(motion.velocity, Acceleration::new(0., 0., 0.));
+    let next = motion.try_advance_with_epoch(&derivative, dt).unwrap();
+    let result: Osculating<CartesianState<Site, ICRS>, TAI> = Osculating {
+        epoch: next.epoch,
+        coordinates: CartesianState::new(next.position, next.velocity),
+    };
+    assert_eq!(result.epoch, initial.epoch + dt);
+    assert_ne!(
+        result.epoch,
+        Time::from_raw_j2000_seconds(Second::new(800_000_002.)).unwrap()
+    );
+    assert_eq!(result.coordinates.position.center_params(), &height);
+    assert_eq!(result.coordinates.position.y(), Kilometers::new(15.));
+}

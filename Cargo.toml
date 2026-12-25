@@ -28,6 +28,8 @@ serde = { version = "1.0", default-features = false, features = ["derive", "allo
 # Keep num-traits/std out of Tempoch via dev-feature unification.
 proptest = { version = "1.4", default-features = false, features = ["alloc", "no_std"] }
 
+# Verify epoch and geometry identity across the numerical state boundary.
+principia = { version = "0.8.0", default-features = false, features = ["astro", "alloc"] }
 [[example]]
 name = "transfer_search"
 required-features = ["alloc"]
