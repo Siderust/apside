@@ -52,6 +52,8 @@ Pure `core`-only builds use `--no-default-features`. Combine with `--features al
 
 See the [consumer and target matrix](https://github.com/Siderust/apside/tree/main/portability) for host and bare-metal checks.
 
+Orbital attitude laws (enable `maneuvers` with Principia 0.8): [executable example](https://github.com/Siderust/apside/blob/main/src/alignment.rs).
+
 ## License
 
 AGPL-3.0-only.
