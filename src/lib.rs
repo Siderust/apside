@@ -25,6 +25,7 @@
 extern crate alloc;
 
 pub mod anomaly;
+pub mod averaging;
 pub mod eccentricity;
 pub mod elements;
 pub mod equinoctial;
@@ -37,6 +38,8 @@ pub mod transfer;
 
 #[cfg(feature = "alloc")]
 pub mod search;
+
+pub mod variation;
 
 mod vec3;
 

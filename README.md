@@ -7,6 +7,8 @@ Domain-agnostic Keplerian dynamics in Rust: typed anomaly solvers,
 classical elements, two-body propagation, Lambert transfers, and
 transfer and search helpers.
 
+DSST averaged equations: [executable example](https://github.com/Siderust/apside/blob/main/src/averaging.rs).
+
 ## Scope
 
 This crate owns reusable **central-force / two-body** dynamics that do
