@@ -30,7 +30,6 @@ pub mod elements;
 pub mod equinoctial;
 pub mod error;
 pub mod lambert;
-pub mod perturbation;
 pub mod prelude;
 pub mod problem;
 pub mod state;
@@ -42,6 +41,8 @@ pub mod search;
 pub mod variation;
 
 mod vec3;
+
+pub mod perturbation;
 
 pub use eccentricity::Eccentricity;
 pub use error::KeplerError;
