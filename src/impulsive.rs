@@ -96,6 +96,43 @@ pub enum Trigger<S: ContinuousScale> {
     /// Directed crossing of a sphere.
     Radius(Radius),
 }
+impl<S: ContinuousScale> Trigger<S> {
+    /// Check a localized incoming state without spending the event.
+    /// This is a guard for an external event finder, not a crossing detector.
+    pub fn matches<C: ReferenceCenter, F: InertialFrame>(
+        &self,
+        s: &DynamicsState<S, C, F>,
+    ) -> Result<bool, Error> {
+        let (hi, lo) = s.epoch.raw_seconds_pair();
+        if !hi.is_finite() || !lo.is_finite() || !s.is_finite() {
+            return Err(Error::Invalid);
+        }
+        let matches = match self {
+            Trigger::Date(t) => {
+                let (a, b) = t.raw_seconds_pair();
+                if !a.is_finite() || !b.is_finite() {
+                    return Err(Error::Invalid);
+                }
+                s.epoch == *t
+            }
+            Trigger::Radius(r) => {
+                let residual = r.residual(s)?;
+                let dot = s.position.x() * s.velocity.x()
+                    + s.position.y() * s.velocity.y()
+                    + s.position.z() * s.velocity.z();
+                if !dot.is_finite() {
+                    return Err(Error::Invalid);
+                }
+                residual.abs() <= r.tolerance
+                    && match r.crossing {
+                        Crossing::Outbound => dot.value() > 0.,
+                        Crossing::Inbound => dot.value() < 0.,
+                    }
+            }
+        };
+        Ok(matches)
+    }
+}
 /// Free-vector increment in km/s, evaluated only on the incoming side.
 pub trait Increment<S: ContinuousScale, C: ReferenceCenter, F: InertialFrame> {
     /// Resolve without any moving-frame velocity transport term.
@@ -169,27 +206,7 @@ impl<S: ContinuousScale, D> Impulse<S, D> {
             return Err(Error::Unsupported);
         }
         let s = &before.motion;
-        let (hi, lo) = s.epoch.raw_seconds_pair();
-        if !hi.is_finite() || !lo.is_finite() || !s.is_finite() {
-            return Err(Error::Invalid);
-        }
-        let matches = match &self.trigger {
-            Trigger::Date(t) => s.epoch == *t,
-            Trigger::Radius(r) => {
-                let residual = r.residual(s)?;
-                let dot = s.position.x() * s.velocity.x()
-                    + s.position.y() * s.velocity.y()
-                    + s.position.z() * s.velocity.z();
-                if !dot.is_finite() {
-                    return Err(Error::Invalid);
-                }
-                residual.abs() <= r.tolerance
-                    && match r.crossing {
-                        Crossing::Outbound => dot.value() > 0.,
-                        Crossing::Inbound => dot.value() < 0.,
-                    }
-            }
-        };
+        let matches = self.trigger.matches(s)?;
         if !matches {
             return Err(Error::Mismatch);
         }
