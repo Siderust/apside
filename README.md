@@ -59,6 +59,8 @@ Affn's derive macros require a direct [`affn`] dependency. Implement
 `apside::affn::centers::ReferenceCenter` directly to define custom frames
 and centers with Apside alone.
 
+With `dsst`, see [the radiation contract](src/radiation.rs) and [executable examples](tests/radiation.rs).
+
 ## Features
 
 | Feature | Default | Effect |
