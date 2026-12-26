@@ -64,3 +64,6 @@ pub use affn::qtty;
 pub mod gaussian;
 #[cfg(feature = "dsst")]
 pub mod zonal;
+
+#[cfg(feature = "dsst")]
+pub mod drag;

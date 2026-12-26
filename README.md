@@ -49,6 +49,8 @@ requires a separate model-specific averaging or reconstruction step.
 
 ## Crate boundary
 
+With `dsst`, see [the drag contract](src/drag.rs) and [executable examples](tests/drag.rs).
+
 Import typed geometry, frames, and centers through `apside::affn` and
 units and quantities through `apside::qtty`. Apside alone is enough to use
 types such as `apside::affn::cartesian::Position` and
