@@ -70,6 +70,8 @@ and centers with Apside alone.
 
 Pure `core`-only builds use `--no-default-features`. Combine with `--features alloc` and/or `--features serde` as needed.
 
+With `dsst`, see [the drag contract](src/drag.rs) and [executable examples](tests/drag.rs).
+
 ## Portability
 
 See the [consumer and target matrix](https://github.com/Siderust/apside/tree/main/portability) for host and bare-metal checks.
