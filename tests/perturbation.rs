@@ -4,9 +4,9 @@ use apside::{
     qtty::{angular::Radians, dynamics::KmPerSeconds, length::Kilometers, Second},
     variation::Rates,
 };
-struct Synthetic(&'static str, &'static str, f64);
-impl Model<Second> for Synthetic {
-    fn identity(&self) -> Identity {
+struct Synthetic<'a>(&'a str, &'a str, f64);
+impl Model<Second> for Synthetic<'_> {
+    fn identity(&self) -> Identity<'_> {
         Identity {
             source: self.0,
             theory: self.1,
@@ -42,7 +42,8 @@ impl Model<Second> for Synthetic {
 }
 #[test]
 fn refresh() {
-    let a = Synthetic("A", "prograde", 1.);
+    let source = String::from("A");
+    let a = Synthetic(&source, "prograde", 1.);
     let b = Synthetic("B", "prograde", 2.);
     let models: [&dyn Model<Second>; 2] = [&a, &b];
     let t = Second::new(1.);

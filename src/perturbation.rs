@@ -18,14 +18,16 @@ use qtty::{angular::Radians, length::Kilometers};
 
 /// Ordered provenance. Use stable versioned identifiers, including
 /// constants, data revisions and model-specific expansion choices.
+/// Borrow configuration text from the model so runtime choices can be
+/// recorded without leaking allocations or requiring an allocator here.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Identity {
+pub struct Identity<'a> {
     /// Averaging convention, normalization and resonance policy.
-    pub theory: &'static str,
+    pub theory: &'a str,
     /// Unique physical contribution, e.g. zonal gravity of the central body.
-    pub source: &'static str,
+    pub source: &'a str,
     /// Reproducible configuration including model version and truncation.
-    pub configuration: &'static str,
+    pub configuration: &'a str,
 }
 /// Failure during preparation, refresh or evaluation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
@@ -71,7 +73,7 @@ impl Default for Correction {
 /// before evaluation. Keep identity stable throughout a borrow.
 pub trait Model<X> {
     /// Scientific identity, independent of numerical tolerances.
-    fn identity(&self) -> Identity;
+    fn identity(&self) -> Identity<'_>;
     /// Validate this snapshot and prepare model-specific terms if necessary.
     fn prepare(&self, context: &X) -> Result<(), Error>;
     /// Averaged perturbation only, excluding central motion.
@@ -119,7 +121,7 @@ impl<'a, X> Prepared<'a, X> {
         prepare(self.models, context)
     }
     /// Ordered scientific configuration for recording with the context.
-    pub fn identities(&self) -> impl Iterator<Item = Identity> + '_ {
+    pub fn identities(&self) -> impl Iterator<Item = Identity<'_>> + '_ {
         self.models.iter().map(|m| m.identity())
     }
     /// First-order superposition. Reject overflow before returning any result.
