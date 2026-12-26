@@ -47,3 +47,7 @@ print_stdout = "warn"
 
 [lints.rustdoc]
 broken_intra_doc_links = "deny"
+
+[[example]]
+name = "maneuver"
+required-features = ["maneuvers"]

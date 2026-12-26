@@ -30,12 +30,19 @@ pub mod elements;
 pub mod equinoctial;
 pub mod error;
 #[cfg(feature = "maneuvers")]
+pub mod finite;
+#[cfg(feature = "maneuvers")]
 pub mod impulsive;
 pub mod lambert;
+#[cfg(feature = "maneuvers")]
+pub mod maneuver;
 pub mod prelude;
 pub mod problem;
 pub mod state;
 pub mod transfer;
+
+#[cfg(feature = "maneuvers")]
+pub mod sequence;
 
 #[cfg(feature = "alloc")]
 pub mod search;
