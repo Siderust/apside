@@ -28,6 +28,8 @@ pub mod anomaly;
 pub mod averaging;
 #[cfg(feature = "dsst")]
 pub mod conversion;
+#[cfg(feature = "dsst")]
+pub mod dsst;
 pub mod eccentricity;
 pub mod elements;
 pub mod equinoctial;
