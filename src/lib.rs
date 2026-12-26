@@ -35,6 +35,9 @@ pub mod problem;
 pub mod state;
 pub mod transfer;
 
+#[cfg(feature = "maneuvers")]
+pub mod sequence;
+
 #[cfg(feature = "alloc")]
 pub mod search;
 
