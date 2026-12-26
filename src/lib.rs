@@ -26,8 +26,6 @@ extern crate alloc;
 
 pub mod anomaly;
 pub mod averaging;
-#[cfg(feature = "dsst")]
-pub mod drag;
 pub mod eccentricity;
 pub mod elements;
 pub mod equinoctial;
@@ -66,3 +64,6 @@ pub use affn::qtty;
 pub mod gaussian;
 #[cfg(feature = "dsst")]
 pub mod zonal;
+
+#[cfg(feature = "dsst")]
+pub mod drag;
