@@ -74,6 +74,8 @@ Pure `core`-only builds use `--no-default-features`. Combine with `--features al
 
 See the [consumer and target matrix](https://github.com/Siderust/apside/tree/main/portability) for host and bare-metal checks.
 
+With `dsst`, see [the third_body contract](src/third_body.rs) and [executable examples](tests/third_body.rs).
+
 ## License
 
 AGPL-3.0-only.
