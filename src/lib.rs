@@ -63,4 +63,6 @@ pub use affn::qtty;
 #[cfg(feature = "dsst")]
 pub mod gaussian;
 #[cfg(feature = "dsst")]
+pub mod tesseral;
+#[cfg(feature = "dsst")]
 pub mod zonal;
