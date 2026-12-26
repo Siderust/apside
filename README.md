@@ -40,6 +40,8 @@ Affn's derive macros require a direct [`affn`] dependency. Implement
 `apside::affn::centers::ReferenceCenter` directly to define custom frames
 and centers with Apside alone.
 
+With `maneuvers`, see [the finite contract](src/finite.rs) and [executable examples](tests/finite.rs).
+
 ## Maneuver directions
 
 Run [the transverse impulse example](https://github.com/Siderust/apside/blob/main/examples/maneuver.rs)
