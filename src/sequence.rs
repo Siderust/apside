@@ -85,7 +85,8 @@ pub enum Outcome {
 }
 /// Measured execution. The start is the scheduled localized epoch.
 /// Use the integral of thrust acceleration magnitude, never the norm
-/// of the net velocity change. Include no coast or gravity terms.
+/// of the net velocity change. A finite burn stopped at activation delivers zero mass and delta-v.
+/// Include no coast or gravity terms.
 #[derive(Debug, Clone, Copy)]
 pub struct Receipt<S: ContinuousScale> {
     /// Actual end of activity, inclusive for reporting.
@@ -122,7 +123,11 @@ impl<S: ContinuousScale> Receipt<S> {
                         && self.propellant == Kg::zero()
                         && self.scalar_delta_v == Speed::zero()
                 }
-                Outcome::Terminal | Outcome::Exhausted => true,
+                Outcome::Terminal | Outcome::Exhausted => {
+                    a.stop.is_none()
+                        || self.end > a.start
+                        || (self.propellant == Kg::zero() && self.scalar_delta_v == Speed::zero())
+                }
             }
     }
 }

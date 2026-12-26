@@ -112,3 +112,28 @@ fn terminal_and_failure() {
         assert!(e.committed.reports.is_empty());
     }
 }
+
+#[test]
+fn no_delivery_at_activation() {
+    let p = Plan::new(vec![burn(1, 0., 10.)], Policy::Reject).unwrap();
+    for outcome in [Outcome::Exhausted, Outcome::Terminal] {
+        for (mass, dv) in [(0., 0.), (1., 0.), (0., 1.)] {
+            let result = p.run(0, |_, _| {
+                Ok::<_, ()>((
+                    1,
+                    Receipt {
+                        end: t(0.),
+                        outcome,
+                        propellant: Kg::new(mass),
+                        scalar_delta_v: Speed::new(dv),
+                    },
+                ))
+            });
+            if mass + dv == 0. {
+                assert!(result.is_ok())
+            } else {
+                assert_eq!(result.unwrap_err().committed.state, 0)
+            }
+        }
+    }
+}
