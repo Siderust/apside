@@ -77,6 +77,8 @@ AGPL-3.0-only.
 
 [`affn`]: https://crates.io/crates/affn
 
+With `maneuvers`, see [the uncertainty contract](src/uncertainty.rs) and [executable examples](tests/uncertainty.rs).
+
 ## Equinoctial elements
 
 Run [the circular orbit example](https://github.com/Siderust/apside/blob/main/examples/equinoctial.rs)
