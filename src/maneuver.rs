@@ -90,9 +90,19 @@ impl<C: ReferenceCenter, F: InertialFrame, S: ContinuousScale> EventState<C, F, 
         self.state().epoch
     }
 
+    fn validate_epoch(&self) -> Result<(), ManeuverError> {
+        let (hi, lo) = self.epoch().raw_seconds_pair();
+        if hi.is_finite() && lo.is_finite() {
+            Ok(())
+        } else {
+            Err(ManeuverError::Invalid)
+        }
+    }
+
     /// Obtain the local-to-inertial free-vector map. Principia requires radius
     /// above 1e-9 km, speed above 1e-9 km/s and a resolvable orbit normal.
     pub fn basis<L: OrbitalFrame>(&self) -> Result<BasisChange<L, F>, ManeuverError> {
+        self.validate_epoch()?;
         L::to_parent(self.state()).map_err(|_| ManeuverError::Invalid)
     }
 
@@ -110,6 +120,7 @@ impl<C: ReferenceCenter, F: InertialFrame, S: ContinuousScale> EventState<C, F, 
         direction: Direction<B>,
         provider: &impl AttitudeProvider<B, F, S>,
     ) -> Result<Direction<F>, ManeuverError> {
+        self.validate_epoch()?;
         let map = principia::frames::orientation(self.epoch(), provider)
             .map_err(|_| ManeuverError::Unavailable)?;
         Ok(map.apply_direction(direction))

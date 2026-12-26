@@ -139,3 +139,14 @@ fn state_side_changes_the_velocity_axis() {
     assert!(before.resolve(axis).unwrap().y() > 0.);
     assert!(after.resolve(axis).unwrap().y() < 0.);
 }
+
+#[test]
+fn invalid_epoch() {
+    let t = epoch(0.) + Second::new(f64::NAN);
+    for e in [
+        Event::before(state(1., 1.), t),
+        Event::after(state(1., 1.), t),
+    ] {
+        assert!(matches!(e.basis::<RTN>(), Err(ManeuverError::Invalid)));
+    }
+}
