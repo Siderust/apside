@@ -21,7 +21,7 @@
 use core::f64::consts::PI;
 
 use crate::qtty::angular::Radians;
-#[cfg(not(feature = "std"))]
+#[cfg(not(any(feature = "std", test)))]
 use crate::qtty::{Real, Scalar, Transcendental};
 
 use crate::eccentricity::Eccentricity;

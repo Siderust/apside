@@ -18,7 +18,7 @@
 //! fn wrong(x: Equinoctial<(), ICRS>) -> Equinoctial<(), ECEF> { x }
 //! ```
 use crate::qtty::{angular::Radians, dynamics::GravitationalParameter, length::Kilometers};
-#[cfg(not(feature = "std"))]
+#[cfg(not(any(feature = "std", test)))]
 use crate::qtty::{Real, Transcendental};
 use crate::{
     anomaly::{

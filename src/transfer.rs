@@ -21,7 +21,7 @@ use crate::qtty::dynamics::{
     GravitationalParameter, KmPerSeconds, SpecificAngularMomentum, SpecificOrbitalEnergy,
 };
 use crate::qtty::length::Kilometers;
-#[cfg(not(feature = "std"))]
+#[cfg(not(any(feature = "std", test)))]
 use crate::qtty::Real;
 use crate::qtty::Second;
 use affn::centers::ReferenceCenter;

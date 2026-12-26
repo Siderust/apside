@@ -36,7 +36,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --all-targets --all-features
       - run: cargo test --doc --all-features
-      - run: cargo test --locked --no-default-features --features mean-state --test semantics --test equinoctial
+      - run: cargo test --locked --no-default-features --features mean-state --lib --test semantics --test equinoctial
       - run: cargo doc --locked --no-deps --all-features
 
   audit:
