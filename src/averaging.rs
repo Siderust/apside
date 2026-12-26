@@ -19,6 +19,8 @@
 //! let orbit=Equinoctial::<(),ICRS>::new(Kilometers::new(7000.),[0.;2],[0.;2],
 //! Radians::zero(),GravitationalParameter::new(398600.)).unwrap();
 //! let aux=Auxiliary::new(&orbit).unwrap();
+//! let mean = orbit.to_mean_longitude();
+//! assert_eq!(Auxiliary::new(&mean).unwrap().factors(), aux.factors());
 //! assert_eq!(aux.rates(Gradient::default()).unwrap().longitude.value(),0.);
 //! assert!(aux.kepler().value()>0.);
 //! ```
