@@ -87,3 +87,6 @@ with `cargo run --example equinoctial`. The prograde chart uses true longitude
 in radians and a semi-major axis in km. The round-trip regression at 7000 km
 allows 1e-8 km and 1e-11 km/s for floating-point projection error across the
 tested inclinations and eccentricities. The retrograde pole is excluded.
+
+### Gaussian DSST and zonal gravity
+Enable `dsst`. See [the zonal example](src/zonal.rs) and [Gaussian integration limits](src/gaussian.rs).
