@@ -37,6 +37,8 @@ pub mod lambert;
 pub mod prelude;
 pub mod problem;
 pub mod state;
+#[cfg(feature = "maneuvers")]
+pub mod switching;
 pub mod transfer;
 
 #[cfg(feature = "maneuvers")]

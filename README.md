@@ -7,6 +7,8 @@ Domain-agnostic Keplerian dynamics in Rust: typed anomaly solvers,
 classical elements, two-body propagation, Lambert transfers, and
 transfer and search helpers.
 
+With `maneuvers`, see [the switching contract](src/switching.rs) and [executable examples](tests/switching.rs).
+
 ## Scope
 
 This crate owns reusable **central-force / two-body** dynamics that do
