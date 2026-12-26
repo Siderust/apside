@@ -38,7 +38,11 @@ pub mod transfer;
 #[cfg(feature = "alloc")]
 pub mod search;
 
+pub mod variation;
+
 mod vec3;
+
+pub mod perturbation;
 
 pub use eccentricity::Eccentricity;
 pub use error::KeplerError;
