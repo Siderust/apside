@@ -28,7 +28,7 @@ use crate::{
 };
 use affn::{centers::ReferenceCenter, frames::ReferenceFrame};
 use qtty::dynamics::{InverseSeconds, SpecificAngularMomentum, SpecificOrbitalEnergy as Energy};
-#[cfg(not(feature = "std"))]
+#[cfg(not(any(feature = "std", test)))]
 use qtty::Real;
 /// Invalid domain or unrepresentable result.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
@@ -62,8 +62,8 @@ pub struct Auxiliary {
 impl Auxiliary {
     /// Require 1−e² > 1e−12 and the validated equinoctial inclination chart.
     /// Use B/(1+B) factors to avoid subtracting nearly equal circular terms.
-    pub fn new<C: ReferenceCenter<Params = ()>, F: ReferenceFrame>(
-        orbit: &Equinoctial<C, F>,
+    pub fn new<C: ReferenceCenter<Params = ()>, F: ReferenceFrame, L>(
+        orbit: &Equinoctial<C, F, L>,
     ) -> Result<Self, Error> {
         let [k, h] = orbit.eccentricity();
         let [q, p] = orbit.inclination();

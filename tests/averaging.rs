@@ -72,3 +72,18 @@ fn coefficients() {
     assert_eq!(vns(65, 0), Err(Error::Index));
     assert_eq!(vns(1, 2), Err(Error::Index));
 }
+#[test]
+fn independent_of_fast_coordinate() {
+    let x = Equinoctial::<(), ICRS>::new(
+        Kilometers::new(7000.),
+        [0.4, 0.2],
+        [0.2, 0.3],
+        Radians::new(1.),
+        GravitationalParameter::new(398600.),
+    )
+    .unwrap();
+    let a = Auxiliary::new(&x).unwrap();
+    let b = Auxiliary::new(&x.to_mean_longitude()).unwrap();
+    assert_eq!(a.factors(), b.factors());
+    assert_eq!(a.kepler(), b.kepler());
+}
