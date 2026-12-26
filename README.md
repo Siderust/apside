@@ -11,8 +11,8 @@ DSST averaged equations: [executable example](https://github.com/Siderust/apside
 
 ## Scope
 
-This crate owns reusable **central-force / two-body** dynamics that do
-not require astronomy-specific semantics.
+Apside provides two-body dynamics and optional orbital models. Callers
+supply the physical environment, gravity parameters and ephemerides.
 
 In scope:
 
@@ -22,11 +22,13 @@ In scope:
 - Lambert boundary-value solvers,
 - transfer invariants and caller-driven Lambert search grids.
 
+DSST perturbation lifecycle: [executable example](https://github.com/Siderust/apside/blob/main/src/perturbation.rs).
+
 Out of scope:
 
 - time-scale conversion and calendar calculations,
 - ephemerides, bodies, observatories, or frame pipelines,
-- non-Keplerian perturbation models.
+- built-in atmosphere, gravity or illumination datasets.
 
 ## Mean and osculating states
 
@@ -63,6 +65,7 @@ and centers with Apside alone.
 |---|:---:|---|
 | `std` | yes | Standard library (implies `alloc`). Enables `affn/std`. |
 | `alloc` | no | Heap-backed APIs such as `Vec` search grids. Enables `affn/alloc`. |
+| `dsst` | no | Gaussian perturbation models with typed epochs and Principia (implies `mean-state`). |
 | `mean-state` | no | Typed averaging contracts and Tempoch epochs (implies `alloc`). |
 | `serde` | no | Serde derives for public data types (implies `alloc`). Enables `affn/serde`. |
 
@@ -85,3 +88,6 @@ with `cargo run --example equinoctial`. The prograde chart uses true longitude
 in radians and a semi-major axis in km. The round-trip regression at 7000 km
 allows 1e-8 km and 1e-11 km/s for floating-point projection error across the
 tested inclinations and eccentricities. The retrograde pole is excluded.
+
+### Gaussian DSST and zonal gravity
+Enable `dsst`. See [the zonal example](src/zonal.rs) and [Gaussian integration limits](src/gaussian.rs).

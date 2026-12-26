@@ -70,7 +70,7 @@ pub struct Equinoctial<C: ReferenceCenter<Params = ()>, F: ReferenceFrame, L = T
     tags: PhantomData<(C, F, L)>,
 }
 
-fn basis([h, k]: [f64; 2]) -> Result<[[f64; 3]; 2], ElementError> {
+pub(crate) fn basis([h, k]: [f64; 2]) -> Result<[[f64; 3]; 2], ElementError> {
     let d = 1.0 + h * h + k * k;
     if !d.is_finite() || 2.0 / d <= 1e-12 {
         return Err(ElementError::Retrograde);

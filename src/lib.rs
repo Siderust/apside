@@ -45,6 +45,8 @@ pub mod variation;
 
 mod vec3;
 
+pub mod perturbation;
+
 pub use eccentricity::Eccentricity;
 pub use error::KeplerError;
 
@@ -57,3 +59,8 @@ pub use affn;
 ///
 /// Import these types through `apside::qtty` when calling Apside APIs.
 pub use affn::qtty;
+
+#[cfg(feature = "dsst")]
+pub mod gaussian;
+#[cfg(feature = "dsst")]
+pub mod zonal;
