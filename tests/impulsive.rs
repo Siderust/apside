@@ -122,5 +122,11 @@ fn sphere() {
     assert!(burn(radius(Crossing::Outbound, 0.))
         .fire(&before, Mode::ForwardReset)
         .is_err());
+    before.motion.epoch = epoch() + Second::new(f64::NAN);
+    assert!(matches!(
+        outbound.fire(&before, Mode::ForwardReset),
+        Err(Error::Invalid)
+    ));
+    before.motion.epoch = epoch();
     outbound.fire(&before, Mode::ForwardReset).unwrap();
 }

@@ -169,7 +169,8 @@ impl<S: ContinuousScale, D> Impulse<S, D> {
             return Err(Error::Unsupported);
         }
         let s = &before.motion;
-        if !s.is_finite() {
+        let (hi, lo) = s.epoch.raw_seconds_pair();
+        if !hi.is_finite() || !lo.is_finite() || !s.is_finite() {
             return Err(Error::Invalid);
         }
         let matches = match &self.trigger {
