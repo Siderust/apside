@@ -7,8 +7,6 @@ Domain-agnostic Keplerian dynamics in Rust: typed anomaly solvers,
 classical elements, two-body propagation, Lambert transfers, and
 transfer and search helpers.
 
-With `maneuvers`, see [the switching contract](src/switching.rs) and [executable examples](tests/switching.rs).
-
 ## Scope
 
 This crate owns reusable **central-force / two-body** dynamics that do
@@ -59,6 +57,8 @@ Maneuver sequences (enable `maneuvers` with Principia 0.8): [executable example]
 See the [consumer and target matrix](https://github.com/Siderust/apside/tree/main/portability) for host and bare-metal checks.
 
 Orbital attitude laws (enable `maneuvers` with Principia 0.8): [executable example](https://github.com/Siderust/apside/blob/main/src/alignment.rs).
+
+With `maneuvers`, see [the switching contract](src/switching.rs) and [executable examples](tests/switching.rs).
 
 ## License
 
