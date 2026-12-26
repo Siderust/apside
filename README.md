@@ -80,6 +80,8 @@ AGPL-3.0-only.
 
 [`affn`]: https://crates.io/crates/affn
 
+With `dsst`, see [the tesseral contract](src/tesseral.rs) and [executable examples](tests/tesseral.rs).
+
 ## Equinoctial elements
 
 Run [the circular orbit example](https://github.com/Siderust/apside/blob/main/examples/equinoctial.rs)
