@@ -61,6 +61,8 @@ and centers with Apside alone.
 
 ## Features
 
+With `dsst`, see [the radiation contract](src/radiation.rs) and [executable examples](tests/radiation.rs).
+
 | Feature | Default | Effect |
 |---|:---:|---|
 | `std` | yes | Standard library (implies `alloc`). Enables `affn/std`. |
