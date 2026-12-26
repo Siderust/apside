@@ -11,7 +11,7 @@ categories = ["science", "mathematics", "aerospace", "no-std"]
 
 [features]
 mean-state = ["alloc", "dep:tempoch-core"]
-dsst = ["mean-state", "dep:principia"]
+dsst = ["mean-state", "dep:principia", "dep:sinum"]
 default = ["std"]
 std = ["alloc", "affn/std", "proptest/default"]
 alloc = ["affn/alloc"]
@@ -25,6 +25,7 @@ qtty = { version = "0.10", default-features = false, features = ["satellite"] }
 principia = { version = "0.8.0", default-features = false, features = ["astro", "alloc"], optional = true }
 thiserror = { version = "2", default-features = false }
 serde = { version = "1.0", default-features = false, features = ["derive", "alloc"], optional = true }
+sinum = { version = "0.5.1", default-features = false, features = ["nonlinear"], optional = true }
 
 [dev-dependencies]
 # Keep num-traits/std out of Tempoch via dev-feature unification.

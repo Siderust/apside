@@ -30,6 +30,8 @@ Out of scope:
 - ephemerides, bodies, observatories, or frame pipelines,
 - built-in atmosphere, gravity or illumination datasets.
 
+With `dsst`, see [the conversion contract](src/conversion.rs) and [executable examples](tests/conversion.rs).
+
 ## Mean and osculating states
 
 Run [the context example](https://github.com/Siderust/apside/blob/main/examples/mean_context.rs)
