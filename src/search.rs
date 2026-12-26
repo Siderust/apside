@@ -18,7 +18,7 @@ use alloc::vec::Vec;
 
 use crate::qtty::dynamics::{GravitationalParameter, KmPerSecond, KmPerSeconds};
 use crate::qtty::length::Kilometer;
-#[cfg(not(feature = "std"))]
+#[cfg(not(any(feature = "std", test)))]
 use crate::qtty::Real;
 use crate::qtty::Second;
 use affn::cartesian::{Position, Velocity};

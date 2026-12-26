@@ -15,7 +15,7 @@
 //! - Battin, R. H. (1999). *An Introduction to the Mathematics and Methods of
 //!   Astrodynamics*.
 
-#[cfg(not(feature = "std"))]
+#[cfg(not(any(feature = "std", test)))]
 use crate::qtty::Real;
 
 /// Dot product of two raw 3-vectors.
