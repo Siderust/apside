@@ -33,6 +33,8 @@ units and quantities through `apside::qtty`. Apside alone is enough to use
 types such as `apside::affn::cartesian::Position` and
 `apside::qtty::Second`.
 
+Triggered impulses (enable `maneuvers` with Principia 0.8): [executable example](https://github.com/Siderust/apside/blob/main/src/impulsive.rs).
+
 Affn's derive macros require a direct [`affn`] dependency. Implement
 `apside::affn::frames::ReferenceFrame` and
 `apside::affn::centers::ReferenceCenter` directly to define custom frames
@@ -48,11 +50,15 @@ and centers with Apside alone.
 
 Pure `core`-only builds use `--no-default-features`. Combine with `--features alloc` and/or `--features serde` as needed.
 
+Maneuver sequences (enable `maneuvers` with Principia 0.8): [executable example](https://github.com/Siderust/apside/blob/main/src/sequence.rs).
+
 ## Portability
 
 See the [consumer and target matrix](https://github.com/Siderust/apside/tree/main/portability) for host and bare-metal checks.
 
 Orbital attitude laws (enable `maneuvers` with Principia 0.8): [executable example](https://github.com/Siderust/apside/blob/main/src/alignment.rs).
+
+With `maneuvers`, see [the switching contract](src/switching.rs) and [executable examples](tests/switching.rs).
 
 ## License
 
