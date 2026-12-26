@@ -32,6 +32,8 @@ pub mod error;
 #[cfg(feature = "maneuvers")]
 pub mod impulsive;
 pub mod lambert;
+#[cfg(feature = "maneuvers")]
+pub mod maneuver;
 pub mod prelude;
 pub mod problem;
 pub mod state;

@@ -26,6 +26,7 @@ jobs:
       - run: cargo check --no-default-features --features alloc
       - run: cargo check --no-default-features --features serde
       - run: cargo check --no-default-features --features alloc,serde
+      - run: cargo test --no-default-features --features maneuvers --test maneuver
 
   test:
     name: Test
