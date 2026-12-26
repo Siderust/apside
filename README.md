@@ -11,8 +11,8 @@ DSST averaged equations: [executable example](https://github.com/Siderust/apside
 
 ## Scope
 
-This crate owns reusable **central-force / two-body** dynamics that do
-not require astronomy-specific semantics.
+Apside provides two-body dynamics and optional orbital models. Callers
+supply the physical environment, gravity parameters and ephemerides.
 
 In scope:
 
@@ -28,9 +28,11 @@ Out of scope:
 
 - time-scale conversion and calendar calculations,
 - ephemerides, bodies, observatories, or frame pipelines,
-- non-Keplerian perturbation models.
+- built-in atmosphere, gravity or illumination datasets.
 
 ## Mean and osculating states
+
+With `dsst`, see [the third_body contract](src/third_body.rs) and [executable examples](tests/third_body.rs).
 
 Run [the context example](https://github.com/Siderust/apside/blob/main/examples/mean_context.rs)
 with `cargo run --features mean-state --example mean_context`. Use
@@ -65,6 +67,7 @@ and centers with Apside alone.
 |---|:---:|---|
 | `std` | yes | Standard library (implies `alloc`). Enables `affn/std`. |
 | `alloc` | no | Heap-backed APIs such as `Vec` search grids. Enables `affn/alloc`. |
+| `dsst` | no | Gaussian perturbation models with typed epochs and Principia (implies `mean-state`). |
 | `mean-state` | no | Typed averaging contracts and Tempoch epochs (implies `alloc`). |
 | `serde` | no | Serde derives for public data types (implies `alloc`). Enables `affn/serde`. |
 
@@ -73,8 +76,6 @@ Pure `core`-only builds use `--no-default-features`. Combine with `--features al
 ## Portability
 
 See the [consumer and target matrix](https://github.com/Siderust/apside/tree/main/portability) for host and bare-metal checks.
-
-With `dsst`, see [the third_body contract](src/third_body.rs) and [executable examples](tests/third_body.rs).
 
 ## License
 

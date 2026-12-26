@@ -54,3 +54,34 @@ fn secular() {
     assert!(m.prepare(&orbit(7000., 0.2, 0.)).is_err());
     assert!(Zonal::model(mu, r, &[], GRID).is_err());
 }
+#[test]
+fn grid_and_orbit_domain() {
+    use apside::gaussian::Grid;
+    let x = orbit(8000., 0., 0.);
+    let build = |grid| Zonal::model(x.elements.mu(), Kilometers::new(1000.), &[0.001], grid);
+    for grid in [
+        Grid {
+            nodes: 6,
+            harmonics: 1,
+        },
+        Grid {
+            nodes: 64,
+            harmonics: 32,
+        },
+        Grid {
+            nodes: 128,
+            harmonics: 0,
+        },
+    ] {
+        assert!(matches!(build(grid), Err(Error::Context)));
+    }
+    let m = build(GRID).unwrap();
+    assert!(matches!(
+        m.prepare(&orbit(20000., 0.81, 0.)),
+        Err(Error::Unsupported)
+    ));
+    assert!(matches!(
+        m.prepare(&orbit(8000., 0., 1.01)),
+        Err(Error::Unsupported)
+    ));
+}
