@@ -104,3 +104,39 @@ fn inclined_ellipse_matches_classical_rotation() {
         );
     }
 }
+
+#[test]
+fn mean_longitude_matches_quadrature_and_wraps() {
+    use apside::anomaly::AnomalyOptions;
+    // At E = π/2 and e = 1/2, M = π/2 - 1/2 and cos ν = -1/2.
+    for varpi in [0.0_f64, -1.5] {
+        let elements = orbit(
+            [0.5 * varpi.cos(), 0.5 * varpi.sin()],
+            [0.2, 0.1],
+            varpi + 2. * PI / 3.,
+        )
+        .unwrap();
+        let mean = elements.to_mean_longitude();
+        let expected = (varpi + PI / 2. - 0.5).rem_euclid(TAU);
+        assert!((mean.longitude().value() - expected).abs() < 1e-14);
+        let back = mean.to_true_longitude(AnomalyOptions::default()).unwrap();
+        assert!((back.longitude().value() - elements.longitude().value()).abs() < 1e-11);
+        assert_eq!(back.inclination(), elements.inclination());
+        assert_eq!(back.eccentricity(), elements.eccentricity());
+    }
+    let circular = orbit([0.; 2], [0.; 2], -0.1).unwrap();
+    assert!(
+        (circular.to_mean_longitude().longitude() - circular.longitude())
+            .value()
+            .abs()
+            < 1e-14
+    );
+}
+
+#[test]
+fn nearly_parabolic_periapsis_preserves_angle() {
+    let a = orbit([0.99999999, 0.], [0.; 2], 1.).unwrap();
+    let b = a.to_mean_longitude();
+    let c = b.to_true_longitude(Default::default()).unwrap();
+    assert!((c.longitude().value() - 1.).abs() < 1e-10);
+}

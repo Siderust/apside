@@ -483,7 +483,7 @@ pub fn true_from_eccentric(ea: EccentricAnomaly, ecc: Eccentricity) -> TrueAnoma
 #[must_use]
 pub fn mean_from_eccentric(ea: EccentricAnomaly, ecc: Eccentricity) -> MeanAnomaly {
     let ea_value = ea.value();
-    MeanAnomaly::new(Radians::new(ea_value - ecc.value() * ea_value.sin()))
+    MeanAnomaly::new(Radians::new(elliptic_residual(ea_value, ecc.value(), 0.)))
 }
 
 /// Converts mean anomaly to eccentric anomaly for elliptic motion.
@@ -682,7 +682,14 @@ pub(crate) fn wrap_two_pi_raw(x: f64) -> f64 {
 
 #[inline]
 fn elliptic_residual(ea: f64, ecc: f64, mean_anomaly: f64) -> f64 {
-    ea - ecc * ea.sin() - mean_anomaly
+    // Avoid cancellation of the linear terms near parabolic periapsis.
+    if ea.abs() < 0.01 && ecc > 0.9 {
+        let x = ea * ea;
+        let remainder = ea * x * (1. / 6. - x * (1. / 120. - x * (1. / 5040. - x / 362880.)));
+        (1. - ecc) * ea + ecc * remainder - mean_anomaly
+    } else {
+        ea - ecc * ea.sin() - mean_anomaly
+    }
 }
 
 fn elliptic_bisection(

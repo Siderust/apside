@@ -3,7 +3,10 @@
 //! Following Walker, Ireland & Owens (1985), use the modified equinoctial
 //! basis but store semi-major axis a (km) instead of p = a(1-e²).
 //! The eccentricity pair is e(cos ϖ, sin ϖ), ϖ = Ω + ω. The inclination
-//! pair is tan(i/2)(cos Ω, sin Ω). L = ϖ + true anomaly in [0, 2π).
+//! pair is tan(i/2)(cos Ω, sin Ω). The default L = ϖ + true anomaly.
+//! Mean longitude λ = ϖ + mean anomaly. Both wrap into [0, 2π).
+//! Changing longitude parameterizes the same ellipse at the same instant.
+//! Averaging perturbations is a separate, theory-specific operation.
 //! Projecting directly onto the basis avoids choosing a node or periapsis
 //! at circular and equatorial limits. Use an inertial F relative to C,
 //! with μ in km³/s² at the same instant. No epoch evolution is performed.
@@ -17,6 +20,12 @@
 use crate::qtty::{angular::Radians, dynamics::GravitationalParameter, length::Kilometers};
 #[cfg(not(feature = "std"))]
 use crate::qtty::{Real, Transcendental};
+use crate::{
+    anomaly::{
+        mean_from_true, true_from_mean, AnomalyError, AnomalyOptions, MeanAnomaly, TrueAnomaly,
+    },
+    Eccentricity,
+};
 use crate::{
     state::CartesianState,
     vec3::{cross, dot, norm, scale, sub},
@@ -42,15 +51,23 @@ pub enum ElementError {
     Retrograde,
 }
 
+/// True longitude convention, L = ϖ + ν.
+#[derive(Debug, Clone, Copy)]
+pub struct TrueLongitude;
+
+/// Mean longitude convention, λ = ϖ + M.
+#[derive(Debug, Clone, Copy)]
+pub struct MeanLongitude;
+
 /// Validated elements tied to a center, frame and central gravity parameter.
 #[derive(Debug, Clone, Copy)]
-pub struct Equinoctial<C: ReferenceCenter<Params = ()>, F: ReferenceFrame> {
+pub struct Equinoctial<C: ReferenceCenter<Params = ()>, F: ReferenceFrame, L = TrueLongitude> {
     axis: Kilometers,
     eccentricity: [f64; 2],
     inclination: [f64; 2],
     longitude: Radians,
     mu: GravitationalParameter,
-    tags: PhantomData<(C, F)>,
+    tags: PhantomData<(C, F, L)>,
 }
 
 fn basis([h, k]: [f64; 2]) -> Result<[[f64; 3]; 2], ElementError> {
@@ -64,9 +81,9 @@ fn basis([h, k]: [f64; 2]) -> Result<[[f64; 3]; 2], ElementError> {
     ])
 }
 
-impl<C: ReferenceCenter<Params = ()>, F: ReferenceFrame> Equinoctial<C, F> {
+impl<C: ReferenceCenter<Params = ()>, F: ReferenceFrame, L> Equinoctial<C, F, L> {
     /// Validate positive a and μ, finite pairs and longitude, and wrap L.
-    pub fn new(
+    fn validated(
         axis: Kilometers,
         eccentricity: [f64; 2],
         inclination: [f64; 2],
@@ -89,12 +106,7 @@ impl<C: ReferenceCenter<Params = ()>, F: ReferenceFrame> Equinoctial<C, F> {
             return Err(ElementError::NonElliptic);
         }
         basis(inclination)?;
-        let angle = crate::anomaly::wrap_two_pi_raw(longitude.value());
-        let longitude = Radians::new(if angle == core::f64::consts::TAU {
-            0.0
-        } else {
-            angle
-        });
+        let longitude = wrapped(longitude.value());
         Ok(Self {
             axis,
             eccentricity,
@@ -116,7 +128,7 @@ impl<C: ReferenceCenter<Params = ()>, F: ReferenceFrame> Equinoctial<C, F> {
     pub fn inclination(&self) -> [f64; 2] {
         self.inclination
     }
-    /// Wrapped true longitude.
+    /// Wrapped longitude in the convention selected by L.
     pub fn longitude(&self) -> Radians {
         self.longitude
     }
@@ -125,6 +137,94 @@ impl<C: ReferenceCenter<Params = ()>, F: ReferenceFrame> Equinoctial<C, F> {
         self.mu
     }
 
+    fn periapsis(&self) -> (f64, Eccentricity) {
+        let [f, g] = self.eccentricity;
+        // The circular limit uses the same longitude in both conventions.
+        let e = (f * f + g * g).sqrt();
+        let varpi = if e == 0.0 { 0.0 } else { g.atan2(f) };
+        (varpi, Eccentricity::new_unchecked(e))
+    }
+    fn with_longitude<T>(&self, angle: f64) -> Equinoctial<C, F, T> {
+        Equinoctial {
+            axis: self.axis,
+            eccentricity: self.eccentricity,
+            inclination: self.inclination,
+            longitude: wrapped(angle),
+            mu: self.mu,
+            tags: PhantomData,
+        }
+    }
+}
+fn wrapped(value: f64) -> Radians {
+    let angle = crate::anomaly::wrap_two_pi_raw(value);
+    Radians::new(if angle == core::f64::consts::TAU {
+        0.0
+    } else {
+        angle
+    })
+}
+
+impl<C: ReferenceCenter<Params = ()>, F: ReferenceFrame> Equinoctial<C, F, MeanLongitude> {
+    /// Validate positive a and μ, finite pairs and longitude, and wrap λ.
+    pub fn from_mean_longitude(
+        axis: Kilometers,
+        eccentricity: [f64; 2],
+        inclination: [f64; 2],
+        longitude: Radians,
+        mu: GravitationalParameter,
+    ) -> Result<Self, ElementError> {
+        Self::validated(axis, eccentricity, inclination, longitude, mu)
+    }
+    /// Solve elliptic Kepler's equation for M = λ − ϖ using the supplied
+    /// solver policy. Propagate convergence and input errors.
+    pub fn to_true_longitude(
+        &self,
+        options: AnomalyOptions,
+    ) -> Result<Equinoctial<C, F>, AnomalyError> {
+        let (varpi, e) = self.periapsis();
+        let mut m = self.longitude.value() - varpi;
+        if m > core::f64::consts::PI {
+            m -= core::f64::consts::TAU;
+        }
+        // dM/dν has its minimum at periapsis. Tighten the residual
+        // there, retaining a roundoff floor at larger mean anomalies.
+        let gap = 1. - e.value();
+        let scale = gap * (gap / (1. + e.value())).sqrt();
+        let tol = options
+            .tol()
+            .min((options.tol() * scale).max(4. * f64::EPSILON * m.abs()));
+        let nu = true_from_mean(
+            MeanAnomaly::from_value(m),
+            e,
+            AnomalyOptions::try_new(options.max_iter(), tol)?,
+        )?;
+        Ok(self.with_longitude(varpi + nu.value()))
+    }
+}
+
+impl<C: ReferenceCenter<Params = ()>, F: ReferenceFrame> Equinoctial<C, F> {
+    /// Validate positive a and μ, finite pairs and longitude, and wrap L.
+    pub fn new(
+        axis: Kilometers,
+        eccentricity: [f64; 2],
+        inclination: [f64; 2],
+        longitude: Radians,
+        mu: GravitationalParameter,
+    ) -> Result<Self, ElementError> {
+        Self::validated(axis, eccentricity, inclination, longitude, mu)
+    }
+    /// Convert ν = L − ϖ to eccentric anomaly E, then M = E − e sin E.
+    /// This changes the angular coordinate only.
+    ///
+    /// ```compile_fail,E0308
+    /// use apside::{affn::frames::ICRS,equinoctial::{Equinoctial,MeanLongitude}};
+    /// fn wrong(x:Equinoctial<(),ICRS,MeanLongitude>)->Equinoctial<(),ICRS>{x}
+    /// ```
+    pub fn to_mean_longitude(&self) -> Equinoctial<C, F, MeanLongitude> {
+        let (varpi, e) = self.periapsis();
+        let m = mean_from_true(TrueAnomaly::from_value(self.longitude.value() - varpi), e);
+        self.with_longitude(varpi + m.value())
+    }
     /// Recover the pole and project the eccentricity and radius vectors.
     /// Reject radial states, invalid scales and unsupported conics.
     pub fn from_cartesian(

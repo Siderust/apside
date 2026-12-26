@@ -24,9 +24,26 @@ In scope:
 
 Out of scope:
 
-- epochs, time scales, and calendars,
+- time-scale conversion and calendar calculations,
 - ephemerides, bodies, observatories, or frame pipelines,
 - non-Keplerian perturbation models.
+
+## Mean and osculating states
+
+Run [the context example](https://github.com/Siderust/apside/blob/main/examples/mean_context.rs)
+with `cargo run --features mean-state --example mean_context`. Use
+`Osculating<S, T>` for instantaneous coordinates and `Mean<M>` for
+coordinates already averaged under theory `M`. Each `MeanTheory` selects
+a coordinate type, a continuous Tempoch scale and a configuration type
+covering the effective perturbations, truncation orders and model constants.
+Use `Mean::checked` with the requested context and center parameters before
+propagation or reconstruction. Affn supplies the frame and center tags.
+
+Equinoctial coordinates default to true longitude. Use
+`Equinoctial<C, F, MeanLongitude>` for mean longitude and convert with
+`to_mean_longitude` or `to_true_longitude`. Both parameterize the same
+ellipse at the same epoch. Converting between mean and osculating states
+requires a separate model-specific averaging or reconstruction step.
 
 ## Crate boundary
 
@@ -46,6 +63,7 @@ and centers with Apside alone.
 |---|:---:|---|
 | `std` | yes | Standard library (implies `alloc`). Enables `affn/std`. |
 | `alloc` | no | Heap-backed APIs such as `Vec` search grids. Enables `affn/alloc`. |
+| `mean-state` | no | Typed averaging contracts and Tempoch epochs (implies `alloc`). |
 | `serde` | no | Serde derives for public data types (implies `alloc`). Enables `affn/serde`. |
 
 Pure `core`-only builds use `--no-default-features`. Combine with `--features alloc` and/or `--features serde` as needed.
