@@ -182,10 +182,21 @@ impl<C: ReferenceCenter<Params = ()>, F: ReferenceFrame> Equinoctial<C, F, MeanL
         options: AnomalyOptions,
     ) -> Result<Equinoctial<C, F>, AnomalyError> {
         let (varpi, e) = self.periapsis();
+        let mut m = self.longitude.value() - varpi;
+        if m > core::f64::consts::PI {
+            m -= core::f64::consts::TAU;
+        }
+        // dM/dν has its minimum at periapsis. Tighten the residual
+        // there, retaining a roundoff floor at larger mean anomalies.
+        let gap = 1. - e.value();
+        let scale = gap * (gap / (1. + e.value())).sqrt();
+        let tol = options
+            .tol()
+            .min((options.tol() * scale).max(4. * f64::EPSILON * m.abs()));
         let nu = true_from_mean(
-            MeanAnomaly::from_value(self.longitude.value() - varpi),
+            MeanAnomaly::from_value(m),
             e,
-            options,
+            AnomalyOptions::try_new(options.max_iter(), tol)?,
         )?;
         Ok(self.with_longitude(varpi + nu.value()))
     }

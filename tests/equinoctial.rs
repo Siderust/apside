@@ -132,3 +132,11 @@ fn mean_longitude_matches_quadrature_and_wraps() {
             < 1e-14
     );
 }
+
+#[test]
+fn nearly_parabolic_periapsis_preserves_angle() {
+    let a = orbit([0.99999999, 0.], [0.; 2], 1.).unwrap();
+    let b = a.to_mean_longitude();
+    let c = b.to_true_longitude(Default::default()).unwrap();
+    assert!((c.longitude().value() - 1.).abs() < 1e-10);
+}
