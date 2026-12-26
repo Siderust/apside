@@ -9,6 +9,8 @@ transfer and search helpers.
 
 DSST averaged equations: [executable example](https://github.com/Siderust/apside/blob/main/src/averaging.rs).
 
+With `dsst`, see [the sensitivity contract](src/sensitivity.rs) and [executable examples](tests/sensitivity.rs).
+
 ## Scope
 
 Apside provides two-body dynamics and optional orbital models. Callers

@@ -39,6 +39,8 @@ pub mod prelude;
 pub mod problem;
 #[cfg(feature = "mean-state")]
 pub mod semantics;
+#[cfg(feature = "dsst")]
+pub mod sensitivity;
 pub mod state;
 pub mod transfer;
 
