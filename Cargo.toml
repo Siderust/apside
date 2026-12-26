@@ -11,19 +11,23 @@ categories = ["science", "mathematics", "aerospace", "no-std"]
 
 [features]
 default = ["std"]
-std = ["alloc", "affn/std"]
+std = ["alloc", "affn/std", "proptest/default"]
 alloc = ["affn/alloc"]
 serde = ["dep:serde", "alloc", "affn/serde"]
+maneuvers = ["alloc", "dep:principia", "dep:tempoch-core"]
 
 [dependencies]
+tempoch-core = { version = "0.12.1", default-features = false, features = ["alloc"], optional = true }
 affn = { version = "0.13", default-features = false, features = ["astro"] }
 # Enable the orbital dynamics aliases in Affn's qtty re-export.
 qtty = { version = "0.10", default-features = false, features = ["satellite"] }
+principia = { version = "0.8.0", default-features = false, features = ["astro", "alloc"], optional = true }
 thiserror = { version = "2", default-features = false }
 serde = { version = "1.0", default-features = false, features = ["derive", "alloc"], optional = true }
 
 [dev-dependencies]
-proptest = "1.4"
+# Keep num-traits/std out of Tempoch via dev-feature unification.
+proptest = { version = "1.4", default-features = false, features = ["alloc", "no_std"] }
 
 [[example]]
 name = "transfer_search"
@@ -43,3 +47,7 @@ print_stdout = "warn"
 
 [lints.rustdoc]
 broken_intra_doc_links = "deny"
+
+[[example]]
+name = "maneuver"
+required-features = ["maneuvers"]

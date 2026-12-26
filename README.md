@@ -38,6 +38,18 @@ Affn's derive macros require a direct [`affn`] dependency. Implement
 `apside::affn::centers::ReferenceCenter` directly to define custom frames
 and centers with Apside alone.
 
+## Maneuver directions
+
+Run [the transverse impulse example](https://github.com/Siderust/apside/blob/main/examples/maneuver.rs)
+with `cargo run --features maneuvers --example maneuver`. Supply the state
+immediately before or after the event with a continuous Tempoch epoch.
+Use `Direction<RTN>`, `Direction<VNC>` or `Direction<TNW>` and
+`event.resolve(direction)` to rotate a free vector into inertial axes.
+`event.basis::<RTN>()` exposes the typed Affn map. Body pointing uses
+Principia’s `AttitudeProvider` and requires an exact epoch match.
+The built-in inertial frames are ICRS and ICRF. Implement `InertialFrame`
+only for custom axes fixed over the interval of interest.
+
 ## Features
 
 | Feature | Default | Effect |
@@ -45,6 +57,7 @@ and centers with Apside alone.
 | `std` | yes | Standard library (implies `alloc`). Enables `affn/std`. |
 | `alloc` | no | Heap-backed APIs such as `Vec` search grids. Enables `affn/alloc`. |
 | `serde` | no | Serde derives for public data types (implies `alloc`). Enables `affn/serde`. |
+| `maneuvers` | no | Local impulse directions via Principia. Requires `alloc`. |
 
 Pure `core`-only builds use `--no-default-features`. Combine with `--features alloc` and/or `--features serde` as needed.
 
