@@ -5,6 +5,84 @@ All notable changes to this project will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-27
+### BREAKING CHANGE
+- Use KeplerianElements<C, F> and try_to_cartesian(mu).
+Wrap equinoctial pairs in EccentricityVector and InclinationVector.
+Handle TransferError::TimeUnderflow in exhaustive matches.
+- Depend on apside and replace keplerian:: imports with
+apside::. The qtty re-export shares the quantity types used by Affn.
+- Public geometry and quantity types now use affn 0.13
+and qtty 0.10. Downstream crates that exchange those types must use
+compatible versions.
+
+### Feat
+- **maneuver**: transport execution errors through orbital resets (#54)
+- **maneuver**: transport execution errors through orbital resets
+- **attitude**: schedule guarded law changes and bounded slews (#53)
+- **attitude**: schedule guarded law changes and bounded slews
+- **maneuver**: gate variable thrust at localized orbital boundaries (#52)
+- **dsst**: differentiate the secular J2 mean flow (#51)
+- **dsst**: differentiate the secular J2 mean flow
+- **dsst**: propagate typed mean states with adaptive integration (#50)
+- **dsst**: propagate typed mean states with adaptive integration
+- **dsst**: reconstruct and invert model-bound mean elements (#49)
+- **dsst**: reconstruct and invert model-bound mean elements
+- **dsst**: project distance-scaled solar radiation pressure (#48)
+- **dsst**: project distance-scaled solar radiation pressure
+- **dsst**: separate resonant and periodic rotating gravity harmonics (#47)
+- **dsst**: separate resonant and periodic rotating gravity harmonics
+- **dsst**: average atmospheric drag with supplied density and relative flow (#46)
+- **dsst**: average atmospheric drag with supplied density and relative flow
+- **dsst**: project frozen third-body gravity into mean and periodic elements (#45)
+- **dsst**: project frozen third-body gravity into mean and periodic elements
+- **dsst**: average zonal gravity and reconstruct short periods (#44)
+- **dsst**: average zonal gravity and reconstruct short periods
+- **sequence**: execute ordered maneuver schedules with atomic reports (#43)
+- **impulse**: execute one-shot orbital resets at directed events (#42)
+- **attitude**: align body axes with orbital frames and radial nadir (#41)
+- **attitude**: align body axes with orbital frames and radial nadir
+- **dsst**: compose prepared perturbations and short-period corrections (#40)
+- **dsst**: compose prepared perturbations and short-period corrections
+- **dsst**: evaluate nonresonant averaged equinoctial rates (#39)
+- **dsst**: evaluate nonresonant averaged equinoctial rates
+- **maneuver**: bind typed orbital directions to inertial event epochs (#37)
+- **state**: separate model-specific mean and osculating states (#36)
+- **state**: separate model-specific mean and osculating states
+- **maneuver**: gate variable thrust at localized orbital boundaries
+- **sequence**: execute ordered maneuver schedules with atomic reports
+- **maneuver**: bind typed orbital directions to inertial event epochs
+- **maneuver**: resolve local and body directions for orbital impulses
+- **impulse**: execute one-shot orbital resets at directed events
+- **elements**: add typed elliptic equinoctial coordinates (#35)
+- **elements**: add typed elliptic equinoctial coordinates
+- rename the crate to apside, update dependencies, and re-export affn and qtty (#34)
+- re-export affn geometry types from apside
+- rename the crate to apside and re-export qtty
+
+### Fix
+- restore Miri-stable Euclidean norms for Keplerian conversions
+- **build**: share the optional Principia declaration across orbital features
+- **perturbation**: borrow runtime model identifiers without static storage
+- **dsst**: accept both equinoctial longitude conventions
+- **build**: keep no-default mean-state unit tests warning-free
+- **state**: condition longitude inversion near parabolic periapsis
+- **sequence**: reject delivery from finite burns stopped at activation
+- **maneuver**: reject nonfinite event epochs before resolving directions
+- **build**: keep Principia out of the portable consumer lockfile
+- **impulsive**: reject nonfinite epochs without consuming a radius reset
+
+### Refactor
+- **orbit**: preserve centers and units across orbital calculations (#61)
+- **orbit**: preserve centers and units across orbital calculations
+- group modules by domain and reuse Affn geometry (#60)
+- group modules by domain and reuse Affn geometry
+- **attitude**: group switching exports with ordered event plans
+- isolate the perturbation export for independent integration
+- **state**: bind mean coordinates and epochs to typed theories
+- **impulse**: share validated incoming event guards
+- isolate the sequence export for independent integration
+
 ## [0.5.2] - 2026-12-12
 ### Fix
 - **docs**: resolve the license link on docs.rs (#12)
