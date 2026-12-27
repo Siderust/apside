@@ -47,6 +47,8 @@ pub mod problem;
 pub mod radiation;
 #[cfg(feature = "mean-state")]
 pub mod semantics;
+#[cfg(feature = "dsst")]
+pub mod sensitivity;
 pub mod state;
 #[cfg(feature = "dsst")]
 pub mod third_body;
