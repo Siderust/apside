@@ -13,6 +13,8 @@ use affn::frames::ReferenceFrame;
 use affn::qtty::dimensionless::Ratio;
 use affn::qtty::length::Kilometer;
 use affn::qtty::unit::{UnitDiv, UnitMul};
+#[cfg(not(any(feature = "std", test)))]
+use affn::qtty::Real;
 use affn::qtty::{Quantity, Unit};
 
 /// Displacement from the reference center to a Cartesian position.
@@ -78,6 +80,24 @@ where
     )
 }
 
+/// Euclidean magnitude in the vector's unit.
+///
+/// Uses `sqrt` of the sum of squared component values. Affn `magnitude` folds
+/// `hypot`, and Miri does not keep that fold within the 1e-12 tolerances used
+/// by the Keplerian conversion tests.
+#[inline]
+pub(crate) fn euclidean_magnitude<F, U>(vector: &Vector<F, U>) -> Quantity<U>
+where
+    F: ReferenceFrame,
+    U: Unit,
+{
+    let components = vector.as_array();
+    let x = components[0].value();
+    let y = components[1].value();
+    let z = components[2].value();
+    Quantity::new((x * x + y * y + z * z).sqrt())
+}
+
 /// Unit vector of a non-zero typed vector, expressed as a Ratio vector.
 #[inline]
 pub(crate) fn unit_vector<F, U>(vector: &Vector<F, U>) -> Vector<F, Ratio>
@@ -85,7 +105,7 @@ where
     F: ReferenceFrame,
     U: Unit,
 {
-    *vector / vector.magnitude()
+    *vector / euclidean_magnitude(vector)
 }
 
 /// Converts a dimensionless vector to Ratio components.

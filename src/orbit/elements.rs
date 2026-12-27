@@ -316,23 +316,23 @@ impl<F: ReferenceFrame> KeplerianElements<F> {
                 "non-positive gravitational parameter",
             ));
         }
-        let rmag = r.magnitude();
-        let vmag = v.magnitude();
+        let rmag = geometry::euclidean_magnitude(&r);
+        let vmag = geometry::euclidean_magnitude(&v);
         if rmag.value() <= EPS {
             return Err(ConversionError::Degenerate("zero position"));
         }
         let h = geometry::cross(&r, &v);
-        let hmag = h.magnitude();
+        let hmag = geometry::euclidean_magnitude(&h);
         if hmag.value() <= EPS {
             return Err(ConversionError::Degenerate("zero angular momentum"));
         }
         let n = geometry::equatorial_node(&h);
-        let nmag = n.magnitude();
+        let nmag = geometry::euclidean_magnitude(&n);
         let e_vec = geometry::as_ratio(&geometry::div_quantity(
             &geometry::cross(&v, &h),
             mu_quantity,
         )) - geometry::unit_vector(&r);
-        let ecc_value = e_vec.magnitude().value();
+        let ecc_value = geometry::euclidean_magnitude(&e_vec).value();
         let energy = 0.5 * vmag.value() * vmag.value() - mu / rmag.value();
         if energy.abs() <= EPS {
             return Err(ConversionError::Degenerate("parabolic orbit"));

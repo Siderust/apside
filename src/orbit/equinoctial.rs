@@ -233,9 +233,9 @@ impl<C: ReferenceCenter<Params = ()>, F: ReferenceFrame> Equinoctial<C, F> {
     ) -> Result<Self, ElementError> {
         let r = geometry::displacement(&state.position);
         let v = state.velocity;
-        let radius = r.magnitude();
+        let radius = geometry::euclidean_magnitude(&r);
         let momentum = geometry::cross(&r, &v);
-        let magnitude = momentum.magnitude();
+        let magnitude = geometry::euclidean_magnitude(&momentum);
         if ![radius.value(), magnitude.value(), mu.value()]
             .iter()
             .all(|x| x.is_finite() && *x > 0.0)
@@ -294,7 +294,7 @@ impl<C: ReferenceCenter<Params = ()>, F: ReferenceFrame> Equinoctial<C, F> {
             radius,
             speed,
             position.distance().value(),
-            velocity.magnitude().value(),
+            geometry::euclidean_magnitude(&velocity).value(),
         ]
         .iter()
         .all(|x| x.is_finite() && *x > 0.0)

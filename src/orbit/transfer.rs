@@ -18,7 +18,8 @@
 //! - Vallado, D. A. (2013). *Fundamentals of Astrodynamics and Applications*.
 
 use crate::qtty::dynamics::{
-    GravitationalParameter, KmPerSeconds, SpecificAngularMomentum, SpecificOrbitalEnergy,
+    GravitationalParameter, KmPerSeconds, KmSquaredPerSecond, SpecificAngularMomentum,
+    SpecificOrbitalEnergy,
 };
 use crate::qtty::length::Kilometers;
 #[cfg(not(any(feature = "std", test)))]
@@ -116,8 +117,8 @@ pub fn specific_orbital_energy<C: ReferenceCenter, F: ReferenceFrame>(
     state: &CartesianState<C, F>,
     mu: GravitationalParameter,
 ) -> SpecificOrbitalEnergy {
-    let radius = state.position().distance();
-    let speed = state.velocity().magnitude();
+    let radius = geometry::euclidean_magnitude(&geometry::displacement(state.position()));
+    let speed = geometry::euclidean_magnitude(state.velocity());
     SpecificOrbitalEnergy::new(0.5 * speed.value() * speed.value() - mu.value() / radius.value())
 }
 
@@ -143,8 +144,9 @@ pub fn specific_orbital_energy<C: ReferenceCenter, F: ReferenceFrame>(
 pub fn specific_angular_momentum<C: ReferenceCenter, F: ReferenceFrame>(
     state: &CartesianState<C, F>,
 ) -> SpecificAngularMomentum {
-    let momentum = geometry::cross(&geometry::displacement(state.position()), state.velocity());
-    SpecificAngularMomentum::new(momentum.magnitude().value())
+    let momentum = geometry::cross(&geometry::displacement(state.position()), state.velocity())
+        .to_unit::<KmSquaredPerSecond>();
+    geometry::euclidean_magnitude(&momentum)
 }
 
 /// Computes ideal Hohmann transfer impulses between coplanar circular orbits.
