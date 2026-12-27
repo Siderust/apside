@@ -5,7 +5,7 @@
 //! The example describes provenance only. It does not compute an average.
 use apside::{
     affn::frames::ICRS,
-    equinoctial::{Equinoctial, MeanLongitude},
+    equinoctial::{EccentricityVector, Equinoctial, InclinationVector, MeanLongitude},
     qtty::{
         angular::Radians,
         dynamics::{GravitationalParameter, J2Coefficient},
@@ -50,8 +50,8 @@ fn main() {
     let mu = GravitationalParameter::new(398_600.441_8);
     let elements = Equinoctial::from_mean_longitude(
         Kilometers::new(7000.),
-        [0.01, 0.],
-        [0.2, 0.],
+        EccentricityVector([0.01, 0.]),
+        InclinationVector([0.2, 0.]),
         Radians::new(1.),
         mu,
     )

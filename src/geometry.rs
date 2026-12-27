@@ -12,7 +12,7 @@ use affn::centers::ReferenceCenter;
 use affn::frames::ReferenceFrame;
 use affn::qtty::dimensionless::Ratio;
 use affn::qtty::length::Kilometer;
-use affn::qtty::unit::{UnitDiv, UnitMul};
+use affn::qtty::unit::UnitMul;
 #[cfg(not(any(feature = "std", test)))]
 use affn::qtty::Real;
 use affn::qtty::{Quantity, Unit};
@@ -61,25 +61,6 @@ where
     left.x() * right.x() + left.y() * right.y() + left.z() * right.z()
 }
 
-/// Divides every component by a typed quantity.
-#[inline]
-pub(crate) fn div_quantity<F, N, D>(
-    vector: &Vector<F, N>,
-    quantity: Quantity<D>,
-) -> Vector<F, <N as UnitDiv<D>>::Output>
-where
-    F: ReferenceFrame,
-    N: Unit + UnitDiv<D>,
-    D: Unit,
-    <N as UnitDiv<D>>::Output: Unit,
-{
-    Vector::new(
-        vector.x() / quantity,
-        vector.y() / quantity,
-        vector.z() / quantity,
-    )
-}
-
 /// Euclidean magnitude in the vector's unit.
 ///
 /// Uses `sqrt` of the sum of squared component values. Affn `magnitude` folds
@@ -106,20 +87,6 @@ where
     U: Unit,
 {
     *vector / euclidean_magnitude(vector)
-}
-
-/// Converts a dimensionless vector to Ratio components.
-#[inline]
-pub(crate) fn as_ratio<F, U>(vector: &Vector<F, U>) -> Vector<F, Ratio>
-where
-    F: ReferenceFrame,
-    U: Unit<Dim = affn::qtty::Dimensionless>,
-{
-    Vector::new(
-        Quantity::<Ratio>::new(vector.x().value()),
-        Quantity::<Ratio>::new(vector.y().value()),
-        Quantity::<Ratio>::new(vector.z().value()),
-    )
 }
 
 /// Equatorial node `k̂ × h` for a specific-angular-momentum vector.

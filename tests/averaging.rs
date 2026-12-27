@@ -5,7 +5,7 @@
 use apside::{
     affn::frames::ICRS,
     averaging::*,
-    equinoctial::Equinoctial,
+    equinoctial::{EccentricityVector, Equinoctial, InclinationVector},
     qtty::{
         angular::Radians,
         dynamics::{GravitationalParameter, SpecificOrbitalEnergy as E},
@@ -17,8 +17,8 @@ fn aux(e: f64, q: f64) -> Result<Auxiliary, Error> {
     Auxiliary::new(
         &Equinoctial::<(), ICRS>::new(
             Kilometers::new(4.),
-            [e, 0.],
-            [q, 0.],
+            EccentricityVector([e, 0.]),
+            InclinationVector([q, 0.]),
             Radians::zero(),
             GravitationalParameter::new(16.),
         )
@@ -79,8 +79,8 @@ fn coefficients() {
 fn independent_of_fast_coordinate() {
     let x = Equinoctial::<(), ICRS>::new(
         Kilometers::new(7000.),
-        [0.4, 0.2],
-        [0.2, 0.3],
+        EccentricityVector([0.4, 0.2]),
+        InclinationVector([0.2, 0.3]),
         Radians::new(1.),
         GravitationalParameter::new(398600.),
     )

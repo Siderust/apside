@@ -62,7 +62,7 @@ fn geometry_projection_preserves_conventions_and_revalidates_public_fields() {
         (7000.0, 0.0, ConicKind::Elliptic),
         (-9000.0, 1.5, ConicKind::Hyperbolic),
     ] {
-        let mut el = KeplerianElements::<Frame>::new(
+        let mut el = KeplerianElements::<TestCenter, Frame>::new(
             Kilometers::new(a),
             Eccentricity::new(e).unwrap(),
             Radians::new(0.7),
@@ -81,7 +81,7 @@ fn geometry_projection_preserves_conventions_and_revalidates_public_fields() {
     }
     for e in [1.0 - 1e-12, 1.0, 1.0 + 1e-12] {
         let a = if e > 1.0 { -7000.0 } else { 7000.0 };
-        let el = KeplerianElements::<Frame>::new(
+        let el = KeplerianElements::<TestCenter, Frame>::new(
             Kilometers::new(a),
             Eccentricity::new(e).unwrap(),
             Radians::new(0.0),
@@ -105,7 +105,7 @@ fn cartesian_rotation_matches_independent_classical_reference() {
         (12_000.0, 0.35, 2.2, 1.1, 0.65, 1.2),
         (-18_000.0, 1.6, 0.8, 2.4, 0.35, 0.7),
     ] {
-        let elements = KeplerianElements::<Frame>::new(
+        let elements = KeplerianElements::<TestCenter, Frame>::new(
             Kilometers::new(a),
             Eccentricity::new(e).unwrap(),
             Radians::new(inclination),
@@ -115,7 +115,7 @@ fn cartesian_rotation_matches_independent_classical_reference() {
         )
         .unwrap();
         let state = elements
-            .try_to_cartesian::<TestCenter>(apside::qtty::dynamics::GravitationalParameter::new(MU))
+            .try_to_cartesian(apside::qtty::dynamics::GravitationalParameter::new(MU))
             .unwrap();
 
         let p = a * (1.0 - e * e);

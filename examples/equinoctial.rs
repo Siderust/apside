@@ -4,14 +4,14 @@
 //! Circular orbit at zero true longitude in an inertial frame.
 use apside::{
     affn::frames::ICRS,
-    equinoctial::Equinoctial,
+    equinoctial::{EccentricityVector, Equinoctial, InclinationVector},
     qtty::{angular::Radians, dynamics::GravitationalParameter, length::Kilometers},
 };
 fn main() {
     let orbit = Equinoctial::<(), ICRS>::new(
         Kilometers::new(7000.),
-        [0.; 2],
-        [0.; 2],
+        EccentricityVector([0.; 2]),
+        InclinationVector([0.; 2]),
         Radians::new(0.),
         GravitationalParameter::new(398600.4418),
     )

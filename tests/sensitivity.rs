@@ -61,10 +61,10 @@ fn tangent() {
         .unwrap();
         let e = checked(&models, &result, end).unwrap().elements;
         [
-            e.eccentricity()[0],
-            e.eccentricity()[1],
-            e.inclination()[0],
-            e.inclination()[1],
+            e.eccentricity().0[0],
+            e.eccentricity().0[1],
+            e.inclination().0[0],
+            e.inclination().0[1],
             e.longitude().value(),
         ]
     };

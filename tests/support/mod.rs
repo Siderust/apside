@@ -3,7 +3,7 @@
 
 use apside::{
     affn::frames::ICRS,
-    equinoctial::Equinoctial,
+    equinoctial::{EccentricityVector, Equinoctial, InclinationVector},
     gaussian::*,
     qtty::{angular::Radians, length::Kilometers, GravitationalParameter, Second},
     semantics::TT,
@@ -18,8 +18,8 @@ pub(crate) fn orbit(a: f64, e: f64, q: f64) -> Sample {
         epoch: Time::from_raw_j2000_seconds(Second::zero()).unwrap(),
         elements: Equinoctial::from_mean_longitude(
             Kilometers::new(a),
-            [e, 0.],
-            [q, 0.],
+            EccentricityVector([e, 0.]),
+            InclinationVector([q, 0.]),
             Radians::new(0.3),
             GravitationalParameter::new(398600.),
         )

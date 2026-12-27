@@ -83,7 +83,7 @@ impl<S: ContinuousScale, C: ReferenceCenter<Params = ()>, F: InertialFrame> Froz
     for Zonal<'_>
 {
     fn check(&self, x: &Orbit<S, C, F>) -> Result<(), Error> {
-        let [k, h] = x.elements.eccentricity();
+        let [k, h] = x.elements.eccentricity().0;
         if x.elements.mu() != self.mu
             || x.elements.semi_major_axis() * (1. - (k * k + h * h).sqrt()) <= self.radius
         {

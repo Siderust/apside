@@ -55,7 +55,7 @@ where
             return Ok(());
         }
         let b = (self.provider)(x.epoch).map_err(|_| Error::Context)?;
-        let [k, h] = x.elements.eccentricity();
+        let [k, h] = x.elements.eccentricity().0;
         let dist = b.position.distance().value();
         if b.epoch != x.epoch
             || !dist.is_finite()
