@@ -748,9 +748,8 @@ mod tests {
     }
 
     /// Heliocentric Earth → Mars Hohmann sanity check: with `a ≈ 1.262 AU`
-    /// and TOF = T/2, the perigee speed must match the analytic value to
-    /// ≤ 1e-3 km/s. (Heliocentric reuse of the Hohmann test for the
-    /// `examples/03_lambert_earth_to_mars.rs` worked example.)
+    /// and TOF = T/2, the perihelion speed must match the analytic value to
+    /// ≤ 1e-3 km/s. Example 05 uses a different transfer angle.
     #[test]
     fn heliocentric_hohmann_sanity() {
         const AU_KM: f64 = 1.495_978_707e8;

@@ -6,7 +6,7 @@ Use the lockfiles at the same revision as the source. CI tracks stable Rust.
 ```sh
 rustup target add thumbv7em-none-eabihf riscv32imac-unknown-none-elf
 bash portability/check.sh
-cargo run --locked --no-default-features --features alloc --example transfer_search
+cargo run --locked --no-default-features --features alloc --example 06_transfer_search
 ```
 
 | Apside profile | Host execution | Cortex-M4F and RV32IMAC |

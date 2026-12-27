@@ -9,6 +9,9 @@ repository = "https://github.com/Siderust/apside"
 keywords = ["kepler", "orbital-mechanics", "lambert", "astrodynamics"]
 categories = ["science", "mathematics", "aerospace", "no-std"]
 
+[package.metadata.docs.rs]
+all-features = true
+
 [features]
 mean-state = ["alloc", "dep:tempoch-core"]
 dsst = ["mean-state", "dep:principia", "dep:sinum"]
@@ -34,13 +37,18 @@ proptest = { version = "1.4", default-features = false, features = ["alloc", "no
 
 # Verify epoch and geometry identity across the numerical state boundary.
 principia = { version = "0.8.0", default-features = false, features = ["astro", "alloc"] }
+
 [[example]]
-name = "transfer_search"
+name = "06_transfer_search"
 required-features = ["alloc"]
 
 [[example]]
-name = "mean_context"
+name = "07_mean_context"
 required-features = ["mean-state"]
+
+[[example]]
+name = "08_maneuver"
+required-features = ["maneuvers"]
 
 [lints.rust]
 unsafe_code = "forbid"
@@ -56,7 +64,3 @@ print_stdout = "warn"
 
 [lints.rustdoc]
 broken_intra_doc_links = "deny"
-
-[[example]]
-name = "maneuver"
-required-features = ["maneuvers"]

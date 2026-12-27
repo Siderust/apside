@@ -39,6 +39,11 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --all-targets --all-features
+      - name: Run numbered examples
+        run: |
+          for source in examples/[0-9][0-9]_*.rs; do
+            cargo run --locked --all-features --example "$(basename "$source" .rs)"
+          done
       - run: cargo test --doc --all-features
       - run: cargo test --locked --no-default-features --features mean-state --lib --test semantics --test equinoctial
       - run: cargo doc --locked --no-deps --all-features
@@ -88,4 +93,4 @@ jobs:
           targets: thumbv7em-none-eabihf,riscv32imac-unknown-none-elf
           components: rustfmt
       - run: bash portability/check.sh
-      - run: cargo run --locked --no-default-features --features alloc --example transfer_search
+      - run: cargo run --locked --no-default-features --features alloc --example 06_transfer_search
