@@ -19,7 +19,7 @@
 
 use core::f64::consts::PI;
 
-#[cfg(not(feature = "std"))]
+#[cfg(not(any(feature = "std", test)))]
 use crate::qtty::{Real, Transcendental};
 
 use crate::vec3::{cross, norm, scale, sub};

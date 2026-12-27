@@ -20,7 +20,7 @@
 use core::marker::PhantomData;
 
 use crate::qtty::dynamics::GravitationalParameter;
-#[cfg(not(feature = "std"))]
+#[cfg(not(any(feature = "std", test)))]
 use crate::qtty::Real;
 use crate::qtty::Second;
 use affn::centers::ReferenceCenter;

@@ -25,7 +25,7 @@ use crate::qtty::angular::Degree;
 use crate::qtty::angular::Radians;
 use crate::qtty::dynamics::{GravitationalParameter, KmPerSecond};
 use crate::qtty::length::{Kilometer, Kilometers};
-#[cfg(not(feature = "std"))]
+#[cfg(not(any(feature = "std", test)))]
 use crate::qtty::{Real, Transcendental};
 use affn::cartesian::{Position, Velocity};
 use affn::centers::ReferenceCenter;
