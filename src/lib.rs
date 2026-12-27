@@ -28,6 +28,8 @@ extern crate alloc;
 pub mod alignment;
 pub mod anomaly;
 pub mod averaging;
+#[cfg(feature = "dsst")]
+pub mod conversion;
 pub mod eccentricity;
 pub mod elements;
 pub mod equinoctial;
