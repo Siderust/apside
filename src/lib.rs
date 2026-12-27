@@ -32,6 +32,8 @@ pub mod eccentricity;
 pub mod elements;
 pub mod equinoctial;
 pub mod error;
+#[cfg(feature = "maneuvers")]
+pub mod impulsive;
 pub mod lambert;
 #[cfg(feature = "maneuvers")]
 pub mod maneuver;
