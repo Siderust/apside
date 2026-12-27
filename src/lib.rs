@@ -68,3 +68,8 @@ pub use affn;
 ///
 /// Import these types through `apside::qtty` when calling Apside APIs.
 pub use affn::qtty;
+
+#[cfg(feature = "dsst")]
+pub mod gaussian;
+#[cfg(feature = "dsst")]
+pub mod zonal;
