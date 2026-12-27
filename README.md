@@ -114,3 +114,5 @@ tested inclinations and eccentricities. The retrograde pole is excluded.
 
 ### Gaussian DSST and zonal gravity
 Enable `dsst`. See [the zonal example](src/zonal.rs) and [Gaussian integration limits](src/gaussian.rs).
+
+With `dsst`, see [the tesseral contract](src/tesseral.rs) and [executable examples](tests/tesseral.rs).
