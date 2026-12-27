@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! First-order additive DSST model contract (Danielson et al., 1995).
 //! Only explicitly averaged models implement [`Model`]. A Cartesian
 //! acceleration alone supplies neither an average nor periodic terms.

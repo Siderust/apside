@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Instantaneous free-vector impulses in a caller-supplied inertial frame.
 //!
 //! Right-handed axes follow Principia (Vallado §3.3). RTN uses radial,

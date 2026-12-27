@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Vallés Puig, Ramon
+
 # Independent J2 fixture. Run with orekit-jpype==13.1.9.1 and a JVM. No data downloads.
 import orekit_jpype as o
 o.initVM()

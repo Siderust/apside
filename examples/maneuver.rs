@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! A 10 m/s transverse impulse at the positive X axis.
 use apside::{
     affn::{

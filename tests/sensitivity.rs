@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Compare analytic transport to a centered difference of Gaussian propagation.
 #![cfg(feature = "dsst")]
 mod support;

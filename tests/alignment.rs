@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Independent Orekit 13.1.9 LOFType.rotationFromInertial(PVCoordinates)
 //! rows for the inclined eccentric sample. Compare unit axes to 2e-14
 //! to allow roundoff in normalization and quaternion conversion.

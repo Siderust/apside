@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! First-order Gaussian DSST contributions (Danielson et al., 1995,
 //! *Semianalytic Satellite Theory*). Freeze slow elements and the supplied
 //! environment at one epoch. Uniform periodic trapezoidal quadrature in

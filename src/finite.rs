@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! One forward thrust interval between localized incoming events. Use
 //! [crate::impulsive::Radius::residual] with the stepper's event finder.
 //! Arm once, split at ignition, profile changes, the first directed cutoff,

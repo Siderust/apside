@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Forward-only schedules of localized actions, independent of the stepper.
 //! Finite burns own [start, stop). Complete the old burn first, then apply
 //! impulses in ascending priority order, then start a touching burn. Each

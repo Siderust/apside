@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Cannonball solar pressure at a frozen epoch. Pressure scales as
 //! (reference distance / actual distance)². Parallel rays and constant
 //! unocculted fraction throughout the revolution. Only use when illumination
