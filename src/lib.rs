@@ -27,6 +27,11 @@ extern crate alloc;
 #[cfg(feature = "maneuvers")]
 pub mod alignment;
 pub mod anomaly;
+pub mod averaging;
+#[cfg(feature = "dsst")]
+pub mod conversion;
+#[cfg(feature = "dsst")]
+pub mod dsst;
 pub mod eccentricity;
 pub mod elements;
 pub mod equinoctial;
@@ -34,9 +39,19 @@ pub mod error;
 #[cfg(feature = "maneuvers")]
 pub mod impulsive;
 pub mod lambert;
+#[cfg(feature = "maneuvers")]
+pub mod maneuver;
 pub mod prelude;
 pub mod problem;
+#[cfg(feature = "dsst")]
+pub mod radiation;
+#[cfg(feature = "mean-state")]
+pub mod semantics;
+#[cfg(feature = "dsst")]
+pub mod sensitivity;
 pub mod state;
+#[cfg(feature = "dsst")]
+pub mod third_body;
 pub mod transfer;
 
 #[cfg(feature = "maneuvers")]
@@ -47,7 +62,11 @@ pub mod switching;
 #[cfg(feature = "alloc")]
 pub mod search;
 
+pub mod variation;
+
 mod vec3;
+
+pub mod perturbation;
 
 pub use eccentricity::Eccentricity;
 pub use error::KeplerError;
@@ -61,3 +80,13 @@ pub use affn;
 ///
 /// Import these types through `apside::qtty` when calling Apside APIs.
 pub use affn::qtty;
+
+#[cfg(feature = "dsst")]
+pub mod gaussian;
+#[cfg(feature = "dsst")]
+pub mod tesseral;
+#[cfg(feature = "dsst")]
+pub mod zonal;
+
+#[cfg(feature = "dsst")]
+pub mod drag;
