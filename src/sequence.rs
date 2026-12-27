@@ -199,6 +199,10 @@ impl<S: ContinuousScale> Plan<S> {
         }
         Ok(Self(actions))
     }
+    /// Validated execution order, including stop-before-start precedence.
+    pub fn actions(&self) -> impl Iterator<Item = &Action<S>> {
+        self.0.iter()
+    }
     /// Execute each action as an atomic transition. The callback advances
     /// from the previous state to the scheduled start, rechecks guards and
     /// returns a candidate state at the receipt epoch. Keep external effects

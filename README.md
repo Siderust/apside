@@ -108,6 +108,8 @@ See the [consumer and target matrix](https://github.com/Siderust/apside/tree/mai
 
 Orbital attitude laws (enable `maneuvers` with Principia 0.8): [executable example](https://github.com/Siderust/apside/blob/main/src/alignment.rs).
 
+With `maneuvers`, see [the switching contract](src/switching.rs) and [executable examples](tests/switching.rs).
+
 ## License
 
 AGPL-3.0-only.

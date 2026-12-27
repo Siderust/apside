@@ -58,6 +58,8 @@ pub mod transfer;
 
 #[cfg(feature = "maneuvers")]
 pub mod sequence;
+#[cfg(feature = "maneuvers")]
+pub mod switching;
 
 #[cfg(feature = "alloc")]
 pub mod search;
