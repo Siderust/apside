@@ -55,6 +55,8 @@ pub mod state;
 #[cfg(feature = "dsst")]
 pub mod third_body;
 pub mod transfer;
+#[cfg(feature = "maneuvers")]
+pub mod uncertainty;
 
 #[cfg(feature = "maneuvers")]
 pub mod sequence;
