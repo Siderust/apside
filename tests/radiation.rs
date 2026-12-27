@@ -59,4 +59,21 @@ fn illuminated() {
     assert!(
         (p.short_period(Radians::zero()).unwrap().axis.value() + 2. * acc / (n * n)).abs() < 1e-14
     );
+
+    // Repeat with active J2. At zero longitude the circular equatorial
+    // radial force contributes 3 n J2 (R/a)² to the mean longitude rate
+    // and 3/2 J2 (R/a)² to the periodic eccentricity along X. Check both
+    // sources independently with absolute tolerances for Fourier roundoff.
+    let j = 0.001 * (6378_f64 / 7000.).powi(2);
+    let active = Zonal::model(x.elements.mu(), Kilometers::new(6378.), &[0.001], GRID).unwrap();
+    let models: [&dyn Model<Sample>; 2] = [&active, &m];
+    let combined = prepare(&models, &x).unwrap();
+    let rates = combined.mean_rates().unwrap();
+    let delta = combined.short_period(Radians::zero()).unwrap();
+    assert!((rates.longitude.value() - 3. * n * j).abs() < 1e-17);
+    assert!((rates.eccentricity[1].value() - 1.5 * acc / (n * 7000.)).abs() < 1e-19);
+    assert!((delta.axis.value() + 2. * acc / (n * n)).abs() < 1e-13);
+    // Radiation along −X adds de_x/dt = acc sin(2λ)/(2na).
+    let periodic_x = 1.5 * j - acc / (4. * n * n * 7000.);
+    assert!((delta.eccentricity[0] - periodic_x).abs() < 1e-15);
 }
