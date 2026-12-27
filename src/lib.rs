@@ -42,6 +42,8 @@ pub mod problem;
 #[cfg(feature = "mean-state")]
 pub mod semantics;
 pub mod state;
+#[cfg(feature = "dsst")]
+pub mod third_body;
 pub mod transfer;
 
 #[cfg(feature = "maneuvers")]

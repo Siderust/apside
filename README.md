@@ -32,6 +32,8 @@ Out of scope:
 
 ## Mean and osculating states
 
+With `dsst`, see [the third_body contract](src/third_body.rs) and [executable examples](tests/third_body.rs).
+
 Run [the context example](https://github.com/Siderust/apside/blob/main/examples/mean_context.rs)
 with `cargo run --features mean-state --example mean_context`. Use
 `Osculating<S, T>` for instantaneous coordinates and `Mean<M>` for
