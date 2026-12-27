@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Use actual orbital representations to exercise compatibility checks.
 #![cfg(feature = "mean-state")]
 use apside::{

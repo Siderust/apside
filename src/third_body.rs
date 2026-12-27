@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Frozen external point mass with differential gravity from Principia.
 //! Supply the position relative to the orbital origin at the exact slow
 //! epoch. The provider owns coverage and ephemeris revision. Re-evaluate

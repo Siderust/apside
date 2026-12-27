@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Circular orbit at zero true longitude in an inertial frame.
 use apside::{
     affn::frames::ICRS,

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Typed provenance for averaged and instantaneous orbital coordinates.
 //!
 //! A theory chooses its representation, continuous time scale and configuration.

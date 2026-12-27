@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Local inertial maneuver transport using Principia hybrid maps.
 //! Columns represent one standard deviation of independent sources in
 //! Cartesian (km, km/s, kg) order. Preserve a column across successive

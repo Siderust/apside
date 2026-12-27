@@ -1,132 +1,149 @@
 # Apside
 
+**Orbital mechanics in Rust, from a single Kepler solve to a sequence of maneuvers.**
+
 [![CI](https://github.com/Siderust/apside/actions/workflows/ci.yml/badge.svg)](https://github.com/Siderust/apside/actions/workflows/ci.yml)
-[![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](https://github.com/Siderust/apside/blob/main/LICENSE)
+[![docs.rs · local build](https://img.shields.io/badge/docs.rs-build_locally-36658c?logo=docs.rs)](#documentation)
+[![crates.io · pending publication](https://img.shields.io/badge/crates.io-pending_publication-b45309?logo=rust)](#installation)
+[![License · AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-24765b)](https://github.com/Siderust/apside/blob/main/LICENSE)
 
-Domain-agnostic Keplerian dynamics in Rust: typed anomaly solvers,
-classical elements, two-body propagation, Lambert transfers, and
-transfer and search helpers.
+Apside keeps units, reference frames and centers in Rust types. Solve elliptic,
+parabolic and hyperbolic motion, propagate a two-body state, or find a Lambert
+transfer. Enable optional models for perturbations, finite burns and attitude
+changes. You supply the environment, ephemerides and physical constants.
 
-DSST averaged equations: [executable example](https://github.com/Siderust/apside/blob/main/src/averaging.rs).
+## Installation
 
-With `dsst`, see [the sensitivity contract](src/sensitivity.rs) and [executable examples](tests/sensitivity.rs).
+Until the first [crates.io release](https://crates.io/crates/apside), add the
+Git dependency to your Rust project.
 
-## Scope
+```sh
+cargo add apside --git https://github.com/Siderust/apside.git
+```
 
-Apside provides two-body dynamics and optional orbital models. Callers
-supply the physical environment, gravity parameters and ephemerides.
+## From orbital elements to velocity
 
-In scope:
+A circular orbit at zero true longitude starts on the positive X axis.
+With a semi-major axis of 7,000 km and the gravitational parameter below,
+its velocity points along positive Y at about 7.546 km/s.
 
-- elliptic, parabolic, and hyperbolic anomaly conversions and Kepler solves,
-- typed Keplerian elements and typed Cartesian states,
-- analytic two-body propagation under a fixed gravitational parameter,
-- Lambert boundary-value solvers,
-- transfer invariants and caller-driven Lambert search grids.
+```rust
+use apside::{
+    affn::frames::ICRS,
+    equinoctial::Equinoctial,
+    qtty::{angular::Radians, dynamics::GravitationalParameter, length::Kilometers},
+};
 
-DSST perturbation lifecycle: [executable example](https://github.com/Siderust/apside/blob/main/src/perturbation.rs).
+let orbit = Equinoctial::<(), ICRS>::new(
+    Kilometers::new(7000.0),
+    [0.0; 2], // Circular orbit
+    [0.0; 2], // Equatorial plane
+    Radians::new(0.0),
+    GravitationalParameter::new(398600.4418), // km³/s²
+).unwrap();
 
-Out of scope:
+let state = orbit.to_cartesian().unwrap();
+assert_eq!(state.position.x().value(), 7000.0);
+assert!((state.velocity.y().value() - 7.54605329).abs() < 1e-8);
+```
 
-- time-scale conversion and calendar calculations,
-- ephemerides, bodies, observatories, or frame pipelines,
-- built-in atmosphere, gravity or illumination datasets.
+## Documentation
 
-With `dsst`, see [the conversion contract](src/conversion.rs) and [executable examples](tests/conversion.rs).
+Build the full API reference locally from a checkout. The hosted
+[docs.rs reference](https://docs.rs/apside/) will follow publication.
 
-## Mean and osculating states
+```sh
+cargo doc --locked --all-features --no-deps --open
+```
 
-With `dsst`, see [the third_body contract](src/third_body.rs) and [executable examples](tests/third_body.rs).
+### Run an example
 
-Run [the context example](https://github.com/Siderust/apside/blob/main/examples/mean_context.rs)
-with `cargo run --features mean-state --example mean_context`. Use
-`Osculating<S, T>` for instantaneous coordinates and `Mean<M>` for
-coordinates already averaged under theory `M`. Each `MeanTheory` selects
-a coordinate type, a continuous Tempoch scale and a configuration type
-covering the effective perturbations, truncation orders and model constants.
-Use `Mean::checked` with the requested context and center parameters before
-propagation or reconstruction. Affn supplies the frame and center tags.
+| Task | Command |
+| --- | --- |
+| Solve Kepler’s equation | `cargo run --example anomaly_solve` |
+| Convert orbital elements to a Cartesian state | `cargo run --example equinoctial` |
+| Propagate a two-body orbit | `cargo run --example two_body_propagation` |
+| Solve a Lambert transfer | `cargo run --example lambert_solve` |
+| Search a grid of transfer windows | `cargo run --example transfer_search` |
+| Check a mean-state context | `cargo run --features mean-state --example mean_context` |
+| Resolve a transverse impulse | `cargo run --features maneuvers --example maneuver` |
 
-Equinoctial coordinates default to true longitude. Use
-`Equinoctial<C, F, MeanLongitude>` for mean longitude and convert with
-`to_mean_longitude` or `to_true_longitude`. Both parameterize the same
-ellipse at the same epoch. Converting between mean and osculating states
-requires a separate model-specific averaging or reconstruction step.
+### Choose a feature set
 
-With `dsst`, see [the dsst contract](src/dsst.rs) and [executable examples](tests/dsst.rs).
+The default build enables `std`. Use `--no-default-features` for a core-only
+build. See the [portability matrix](https://github.com/Siderust/apside/tree/main/portability)
+for host and bare-metal checks.
 
-## Crate boundary
+| Feature | Enables | Includes |
+| --- | --- | --- |
+| `std` | Standard library support | `alloc` |
+| `alloc` | Heap-backed APIs including transfer search grids | |
+| `serde` | Serialization of supported data types | `alloc` |
+| `mean-state` | Model-specific mean states and continuous Tempoch epochs | `alloc` |
+| `dsst` | Semi-analytical propagation and short-period corrections | `mean-state` |
+| `maneuvers` | Impulses, finite thrust, attitude and event sequences | `alloc` |
 
-With `dsst`, see [the drag contract](src/drag.rs) and [executable examples](tests/drag.rs).
+### State conventions
 
-Import typed geometry, frames, and centers through `apside::affn` and
-units and quantities through `apside::qtty`. Apside alone is enough to use
-types such as `apside::affn::cartesian::Position` and
-`apside::qtty::Second`.
+Import geometry through `apside::affn` and quantities through `apside::qtty`.
+Implement `ReferenceFrame` and `ReferenceCenter` directly for custom axes
+and centers. Affn derive macros require a direct [affn dependency](https://crates.io/crates/affn).
 
-Triggered impulses (enable `maneuvers` with Principia 0.8): [executable example](https://github.com/Siderust/apside/blob/main/src/impulsive.rs).
+The prograde equinoctial chart excludes the retrograde pole. It defaults to
+true longitude in radians. Use `Equinoctial<C, F, MeanLongitude>` for mean
+longitude. Both longitudes describe the same ellipse at the same epoch.
+The [round-trip tests](https://github.com/Siderust/apside/blob/main/tests/equinoctial.rs)
+check position and velocity at 7,000 km within 1e-8 km and 1e-11 km/s.
 
-Affn's derive macros require a direct [`affn`] dependency. Implement
-`apside::affn::frames::ReferenceFrame` and
-`apside::affn::centers::ReferenceCenter` directly to define custom frames
-and centers with Apside alone.
+Use `Osculating<S, T>` for instantaneous coordinates and `Mean<M>` for
+coordinates averaged under theory `M`. Check the model, epoch, center,
+constants and truncation with `Mean::checked` before propagation. Conversion
+between these states requires model-specific averaging or reconstruction.
 
-With `maneuvers`, see [the finite contract](src/finite.rs) and [executable examples](tests/finite.rs).
+### Perturbations and propagation
 
-## Maneuver directions
+The DSST models use caller-supplied gravity, body positions, atmosphere and
+illumination. Review [Gaussian integration limits](https://github.com/Siderust/apside/blob/main/src/gaussian.rs)
+before choosing a quadrature grid. Run a case with
+`cargo test --features dsst --test zonal`.
 
-Run [the transverse impulse example](https://github.com/Siderust/apside/blob/main/examples/maneuver.rs)
-with `cargo run --features maneuvers --example maneuver`. Supply the state
-immediately before or after the event with a continuous Tempoch epoch.
-Use `Direction<RTN>`, `Direction<VNC>` or `Direction<TNW>` and
-`event.resolve(direction)` to rotate a free vector into inertial axes.
-`event.basis::<RTN>()` exposes the typed Affn map. Body pointing uses
-Principia’s `AttitudeProvider` and requires an exact epoch match.
-The built-in inertial frames are ICRS and ICRF. Implement `InertialFrame`
-only for custom axes fixed over the interval of interest.
+| Model or operation | Contract | Executable example |
+| --- | --- | --- |
+| Averaged equations | [`averaging`](https://github.com/Siderust/apside/blob/main/src/averaging.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/averaging.rs) |
+| Model composition | [`perturbation`](https://github.com/Siderust/apside/blob/main/src/perturbation.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/perturbation.rs) |
+| Zonal gravity | [`zonal`](https://github.com/Siderust/apside/blob/main/src/zonal.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/zonal.rs) |
+| Rotating gravity and resonances | [`tesseral`](https://github.com/Siderust/apside/blob/main/src/tesseral.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/tesseral.rs) |
+| Third-body gravity | [`third_body`](https://github.com/Siderust/apside/blob/main/src/third_body.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/third_body.rs) |
+| Atmospheric drag | [`drag`](https://github.com/Siderust/apside/blob/main/src/drag.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/drag.rs) |
+| Solar radiation pressure | [`radiation`](https://github.com/Siderust/apside/blob/main/src/radiation.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/radiation.rs) |
+| Mean and osculating conversion | [`conversion`](https://github.com/Siderust/apside/blob/main/src/conversion.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/conversion.rs) |
+| Mean-state propagation | [`dsst`](https://github.com/Siderust/apside/blob/main/src/dsst.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/dsst.rs) |
+| Secular J₂ sensitivities | [`sensitivity`](https://github.com/Siderust/apside/blob/main/src/sensitivity.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/sensitivity.rs) |
 
-## Features
+### Maneuvers and attitude
 
-With `dsst`, see [the radiation contract](src/radiation.rs) and [executable examples](tests/radiation.rs).
+Supply the state on the chosen side of the event at a continuous Tempoch
+epoch. Use `event.resolve(direction)` for RTN, VNC or TNW directions and
+`event.basis::<RTN>()` for the typed frame map. Body pointing requires a
+Principia attitude at the same epoch. ICRS and ICRF are built in. Implement
+`InertialFrame` only for axes fixed over the interval of interest.
 
-| Feature | Default | Effect |
-|---|:---:|---|
-| `std` | yes | Standard library (implies `alloc`). Enables `affn/std`. |
-| `alloc` | no | Heap-backed APIs such as `Vec` search grids. Enables `affn/alloc`. |
-| `dsst` | no | Gaussian perturbation models with typed epochs and Principia (implies `mean-state`). |
-| `mean-state` | no | Typed averaging contracts and Tempoch epochs (implies `alloc`). |
-| `serde` | no | Serde derives for public data types (implies `alloc`). Enables `affn/serde`. |
-| `maneuvers` | no | Local impulse directions via Principia. Requires `alloc`. |
+| Model or operation | Contract | Executable example |
+| --- | --- | --- |
+| Local directions | [`maneuver`](https://github.com/Siderust/apside/blob/main/src/maneuver.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/maneuver.rs) |
+| Triggered impulses | [`impulsive`](https://github.com/Siderust/apside/blob/main/src/impulsive.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/impulsive.rs) |
+| Finite burns | [`finite`](https://github.com/Siderust/apside/blob/main/src/finite.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/finite.rs) |
+| Maneuver sequences | [`sequence`](https://github.com/Siderust/apside/blob/main/src/sequence.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/sequence.rs) |
+| Attitude laws | [`alignment`](https://github.com/Siderust/apside/blob/main/src/alignment.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/alignment.rs) |
+| Switches and slews | [`switching`](https://github.com/Siderust/apside/blob/main/src/switching.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/switching.rs) |
+| Execution uncertainty | [`uncertainty`](https://github.com/Siderust/apside/blob/main/src/uncertainty.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/uncertainty.rs) |
 
-Pure `core`-only builds use `--no-default-features`. Combine with `--features alloc` and/or `--features serde` as needed.
+## Contributing
 
-Maneuver sequences (enable `maneuvers` with Principia 0.8): [executable example](https://github.com/Siderust/apside/blob/main/src/sequence.rs).
-
-## Portability
-
-See the [consumer and target matrix](https://github.com/Siderust/apside/tree/main/portability) for host and bare-metal checks.
-
-Orbital attitude laws (enable `maneuvers` with Principia 0.8): [executable example](https://github.com/Siderust/apside/blob/main/src/alignment.rs).
-
-With `maneuvers`, see [the switching contract](src/switching.rs) and [executable examples](tests/switching.rs).
+See the [contribution guide](https://github.com/Siderust/apside/blob/main/CONTRIBUTING.md).
+Run `python3 scripts/check-license-notices.py` from the repository root to
+check the SPDX and copyright lines in tracked sources.
 
 ## License
 
-AGPL-3.0-only.
-
-[`affn`]: https://crates.io/crates/affn
-
-With `maneuvers`, see [the uncertainty contract](src/uncertainty.rs) and [executable examples](tests/uncertainty.rs).
-
-## Equinoctial elements
-
-Run [the circular orbit example](https://github.com/Siderust/apside/blob/main/examples/equinoctial.rs)
-with `cargo run --example equinoctial`. The prograde chart uses true longitude
-in radians and a semi-major axis in km. The round-trip regression at 7000 km
-allows 1e-8 km and 1e-11 km/s for floating-point projection error across the
-tested inclinations and eccentricities. The retrograde pole is excluded.
-
-### Gaussian DSST and zonal gravity
-Enable `dsst`. See [the zonal example](src/zonal.rs) and [Gaussian integration limits](src/gaussian.rs).
-
-With `dsst`, see [the tesseral contract](src/tesseral.rs) and [executable examples](tests/tesseral.rs).
+[GNU Affero General Public License v3.0 only](https://github.com/Siderust/apside/blob/main/LICENSE).

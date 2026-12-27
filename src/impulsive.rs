@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Single-use forward resets at a localized incoming state. A propagator
 //! must stop at the event and restart from the returned outgoing state.
 //! Use its event finder to locate a zero of [`Radius::residual`] in the

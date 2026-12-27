@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! One fully normalized tesseral or sectorial Stokes pair per model.
 //! Compose distinct (degree, order) pairs through [crate::perturbation].
 //! Uniform rotation about inertial +Z. Positive phase carries body X

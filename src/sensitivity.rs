@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Directional derivatives of the first-order secular J₂ solution at
 //! fixed epochs. Central motion is the J₂ = 0 limit. The mean pairs rotate
 //! by ϖdot Δt and Ωdot Δt. Differentiate their angles and the unwrapped

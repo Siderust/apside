@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Smooth atmospheric drag in [crate::gaussian]. Supply local density
 //! and spacecraft minus air velocity at each quadrature state, including
 //! any rotation and winds. No atmosphere is implicit. Use constant Cd A/m

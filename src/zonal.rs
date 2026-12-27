@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Axisymmetric gravity about inertial +Z. Unnormalized J₂,…,Jₙ
 //! multiply −Pₙ(sin latitude). Principia consumes C̄ₙ₀ = −Jₙ/√(2n+1).
 //! Only the perturbation is projected. The coefficient slice fixes degree,

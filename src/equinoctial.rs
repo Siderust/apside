@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Prograde equinoctial chart for instantaneous elliptic states.
 //!
 //! Following Walker, Ireland & Owens (1985), use the modified equinoctial

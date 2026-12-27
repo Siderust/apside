@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Instantaneous alignment of a primary body axis and projected roll reference.
 //! The caller supplies inertial position and velocity relative to center C
 //! at the exact requested epoch. No trajectory interpolation. Angular rate

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Equatorial C22 torque at synchronous and detuned rotation.
 #![cfg(feature = "dsst")]
 mod support;

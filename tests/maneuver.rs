@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Right-handed local axes and epoch handling.
 #![cfg(feature = "maneuvers")]
 use apside::{

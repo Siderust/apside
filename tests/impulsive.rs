@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Analytical apsis speeds, plane rotations and propellant limits.
 #![cfg(feature = "maneuvers")]
 use apside::affn::{transform::BasisChange, Rotation3};

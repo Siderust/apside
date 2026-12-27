@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! First-order nonresonant DSST, Danielson et al. (1995), *Semianalytic
 //! Satellite Theory*, §2.1. Use prograde (a,k,h,q,p,λ) with k+ih=e exp(iϖ),
 //! q+ip=tan(i/2) exp(iΩ), λ=M+ϖ. The slow elements are held fixed over

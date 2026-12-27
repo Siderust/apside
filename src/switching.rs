@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Prescribed attitude switches at localized orbital events. Supply
 //! one incoming trajectory sample per event, including dated switches.
 //! Rebuild for a different trajectory or to rearm. The shared sequence

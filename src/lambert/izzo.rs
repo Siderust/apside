@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Izzo (2014) Lambert numeric backend.
 //!
 //! ## Scientific scope

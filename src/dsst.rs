@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Propagation of model-bound Gaussian mean states. Sinum DOP853 uses
 //! local absolute tolerances and signed elapsed seconds. Supply smooth,
 //! deterministic models valid throughout the arc and at trial stages.

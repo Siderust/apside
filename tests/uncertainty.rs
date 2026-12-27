@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Analytical Cartesian error budgets and independent state differences.
 #![cfg(feature = "maneuvers")]
 use apside::{

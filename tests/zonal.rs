@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Secular J2 against the classical nodal and apsidal rates.
 #![cfg(feature = "dsst")]
 mod support;

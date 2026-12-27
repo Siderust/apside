@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Vallés Puig, Ramon
+
 //! Check supplied mean elements before passing them to a model.
 //! The example describes provenance only. It does not compute an average.
 use apside::{
