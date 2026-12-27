@@ -22,6 +22,8 @@ In scope:
 - Lambert boundary-value solvers,
 - transfer invariants and caller-driven Lambert search grids.
 
+DSST perturbation lifecycle: [executable example](https://github.com/Siderust/apside/blob/main/src/perturbation.rs).
+
 Out of scope:
 
 - time-scale conversion and calendar calculations,

@@ -47,6 +47,8 @@ pub mod variation;
 
 mod vec3;
 
+pub mod perturbation;
+
 pub use eccentricity::Eccentricity;
 pub use error::KeplerError;
 
