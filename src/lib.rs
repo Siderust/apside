@@ -39,6 +39,8 @@ pub mod lambert;
 pub mod maneuver;
 pub mod prelude;
 pub mod problem;
+#[cfg(feature = "dsst")]
+pub mod radiation;
 #[cfg(feature = "mean-state")]
 pub mod semantics;
 pub mod state;

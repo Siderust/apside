@@ -79,6 +79,8 @@ only for custom axes fixed over the interval of interest.
 
 ## Features
 
+With `dsst`, see [the radiation contract](src/radiation.rs) and [executable examples](tests/radiation.rs).
+
 | Feature | Default | Effect |
 |---|:---:|---|
 | `std` | yes | Standard library (implies `alloc`). Enables `affn/std`. |
