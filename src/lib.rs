@@ -24,53 +24,34 @@
 #[cfg(feature = "alloc")]
 extern crate alloc;
 
+mod geometry;
+mod kepler;
 #[cfg(feature = "maneuvers")]
-pub mod alignment;
-pub mod anomaly;
-pub mod averaging;
-#[cfg(feature = "dsst")]
-pub mod conversion;
-#[cfg(feature = "dsst")]
-pub mod dsst;
-pub mod eccentricity;
-pub mod elements;
-pub mod equinoctial;
-pub mod error;
-#[cfg(feature = "maneuvers")]
-pub mod finite;
-#[cfg(feature = "maneuvers")]
-pub mod impulsive;
-pub mod lambert;
-#[cfg(feature = "maneuvers")]
-pub mod maneuver;
-pub mod prelude;
-pub mod problem;
-#[cfg(feature = "dsst")]
-pub mod radiation;
-#[cfg(feature = "mean-state")]
-pub mod semantics;
-#[cfg(feature = "dsst")]
-pub mod sensitivity;
-pub mod state;
-#[cfg(feature = "dsst")]
-pub mod third_body;
-pub mod transfer;
-#[cfg(feature = "maneuvers")]
-pub mod uncertainty;
+mod maneuvers;
+mod mean;
+mod orbit;
 
-#[cfg(feature = "maneuvers")]
-pub mod sequence;
-#[cfg(feature = "maneuvers")]
-pub mod switching;
+pub mod error;
+pub mod lambert;
+pub mod prelude;
+
+pub use kepler::{anomaly, eccentricity, problem};
+pub use mean::{averaging, perturbation, variation};
+pub use orbit::{elements, equinoctial, state, transfer};
 
 #[cfg(feature = "alloc")]
-pub mod search;
+pub use orbit::search;
 
-pub mod variation;
+#[cfg(feature = "mean-state")]
+pub use mean::semantics;
 
-mod vec3;
+#[cfg(feature = "dsst")]
+pub use mean::{
+    conversion, drag, dsst, gaussian, radiation, sensitivity, tesseral, third_body, zonal,
+};
 
-pub mod perturbation;
+#[cfg(feature = "maneuvers")]
+pub use maneuvers::{alignment, finite, impulsive, maneuver, sequence, switching, uncertainty};
 
 pub use eccentricity::Eccentricity;
 pub use error::KeplerError;
@@ -84,13 +65,3 @@ pub use affn;
 ///
 /// Import these types through `apside::qtty` when calling Apside APIs.
 pub use affn::qtty;
-
-#[cfg(feature = "dsst")]
-pub mod gaussian;
-#[cfg(feature = "dsst")]
-pub mod tesseral;
-#[cfg(feature = "dsst")]
-pub mod zonal;
-
-#[cfg(feature = "dsst")]
-pub mod drag;

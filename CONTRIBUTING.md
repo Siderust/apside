@@ -6,6 +6,13 @@ Run `git submodule update --init --recursive` and follow the [DevOps release gui
 
 The tag workflow uploads the crate and creates its GitHub Release when crates.io lists the version. To finalize an existing GitHub Release without uploading, dispatch from main with the original tag, the release commit SHA, and GitHub-release-only mode.
 
+## Source layout
+
+Keep public modules at the crate root and place implementations in
+`src/kepler`, `src/orbit`, `src/lambert`, `src/mean` or `src/maneuvers`.
+Use Affn geometry and Qtty quantities for Cartesian operations. Restrict raw
+`[f64; 3]` arithmetic to documented numerical kernels after a typed boundary.
+
 ## Source notices
 
 Start every Rust source file with these two lines, using the applicable year

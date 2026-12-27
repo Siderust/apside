@@ -161,7 +161,7 @@ where
     C: ReferenceCenter,
     F: ReferenceFrame,
 {
-    [p.x().value(), p.y().value(), p.z().value()]
+    p.as_array().map(|component| component.value())
 }
 
 #[cfg(test)]

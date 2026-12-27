@@ -16,8 +16,10 @@
 use crate::impulsive::{
     ContinuousScale, Error, Exhaust, Inertial, InertialFrame, Kg, MassiveState, Trigger, Velocity,
 };
+use affn::qtty::dimensionless::Ratio;
+use affn::qtty::Quantity;
 use affn::{
-    cartesian::{Direction, Displacement},
+    cartesian::{Direction, Displacement, Vector},
     centers::ReferenceCenter,
 };
 use alloc::vec::Vec;
@@ -105,17 +107,21 @@ impl<'a, S: ContinuousScale, C: ReferenceCenter, F: InertialFrame> Reset<'a, S, 
         if !self.dated && noise.delay != Second::zero() {
             return Err(Error::Unsupported);
         }
-        let d = self.delta.as_array();
-        let radial =
-            Velocity::from_array(d.map(|v| v * (noise.magnitude / self.delta.magnitude()).value()));
-        let transverse = Velocity::from_array(
-            crate::vec3::cross(axis.as_array(), d.map(|v| v.value()))
-                .map(|v| KmPerSeconds::new(v * angle.value())),
+        let radial = self
+            .delta
+            .scale((noise.magnitude / self.delta.magnitude()).value());
+        let axis = Vector::<F, Ratio>::new(
+            Quantity::<Ratio>::new(axis.x()),
+            Quantity::<Ratio>::new(axis.y()),
+            Quantity::<Ratio>::new(axis.z()),
         );
+        let transverse = crate::geometry::cross(&axis, &self.delta).scale(angle.value());
         let mut state = Vec::from(incoming);
         if noise.delay > Second::zero() {
             state.push(Column {
-                position: Displacement::from_array(d.map(|v| (-v * noise.delay).to())),
+                position: Displacement::from_array(
+                    self.delta.as_array().map(|v| (-v * noise.delay).to()),
+                ),
                 velocity: Velocity::new(0., 0., 0.),
                 mass: Kg::zero(),
             });

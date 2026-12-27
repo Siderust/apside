@@ -27,7 +27,7 @@ use crate::qtty::dynamics::{GravitationalParameter, KmPerSecond};
 use crate::qtty::length::{Kilometer, Kilometers};
 #[cfg(not(any(feature = "std", test)))]
 use crate::qtty::{Real, Transcendental};
-use affn::cartesian::{Position, Velocity};
+use affn::cartesian::{Displacement, Position, Velocity};
 use affn::centers::ReferenceCenter;
 use affn::conic::{ConicOrientation, ConicValidationError, OrientedConic, SemiMajorAxisParam};
 use affn::frames::ReferenceFrame;
@@ -35,8 +35,8 @@ use affn::ops::Rotation3;
 
 use crate::anomaly::wrap_two_pi_raw;
 use crate::eccentricity::Eccentricity;
+use crate::geometry;
 use crate::state::CartesianState;
-use crate::vec3::{cross, dot, norm, scale, sub};
 
 pub use crate::eccentricity::ConicRegime;
 
@@ -256,15 +256,21 @@ impl<F: ReferenceFrame> KeplerianElements<F> {
         }
         let r = p / denom;
         let root = (mu_val / p).sqrt();
-        let r_pqw = [r * nu.cos(), r * nu.sin(), 0.0];
-        let v_pqw = [-root * nu.sin(), root * (e + nu.cos()), 0.0];
         let rotation = Rotation3::from_euler_zxz(self.arg_periapsis, self.inclination, self.raan)
             .map_err(|_| ConversionError::Degenerate("invalid orbital orientation"))?;
-        let r_ijk = rotation.apply_array(r_pqw);
-        let v_ijk = rotation.apply_array(v_pqw);
+        let r_ijk = rotation.apply_vec(Displacement::<F, Kilometer>::new(
+            r * nu.cos(),
+            r * nu.sin(),
+            0.0,
+        ));
+        let v_ijk = rotation.apply_vec(Velocity::<F, KmPerSecond>::new(
+            -root * nu.sin(),
+            root * (e + nu.cos()),
+            0.0,
+        ));
         Ok(CartesianState::new(
-            Position::<C, F, Kilometer>::new(r_ijk[0], r_ijk[1], r_ijk[2]),
-            Velocity::<F, KmPerSecond>::new(v_ijk[0], v_ijk[1], v_ijk[2]),
+            Position::<C, F, Kilometer>::new(r_ijk.x(), r_ijk.y(), r_ijk.z()),
+            v_ijk,
         ))
     }
 
@@ -300,8 +306,9 @@ impl<F: ReferenceFrame> KeplerianElements<F> {
         state: &CartesianState<C, F>,
         mu: GravitationalParameter,
     ) -> Result<Self, ConversionError> {
-        let r = vec3_from_pos(state.position());
-        let v = vec3_from_vel(state.velocity());
+        let r = geometry::displacement(state.position());
+        let v = *state.velocity();
+        let mu_quantity = mu;
         let mu = mu.value();
         validate_finite("mu", mu)?;
         if mu <= 0.0 {
@@ -309,51 +316,61 @@ impl<F: ReferenceFrame> KeplerianElements<F> {
                 "non-positive gravitational parameter",
             ));
         }
-        let rmag = norm(r);
-        let vmag = norm(v);
-        if rmag <= EPS {
+        let rmag = geometry::euclidean_magnitude(&r);
+        let vmag = geometry::euclidean_magnitude(&v);
+        if rmag.value() <= EPS {
             return Err(ConversionError::Degenerate("zero position"));
         }
-        let h = cross(r, v);
-        let hmag = norm(h);
-        if hmag <= EPS {
+        let h = geometry::cross(&r, &v);
+        let hmag = geometry::euclidean_magnitude(&h);
+        if hmag.value() <= EPS {
             return Err(ConversionError::Degenerate("zero angular momentum"));
         }
-        let n = [-h[1], h[0], 0.0];
-        let nmag = norm(n);
-        let e_vec = sub(scale(cross(v, h), 1.0 / mu), scale(r, 1.0 / rmag));
-        let ecc_value = norm(e_vec);
-        let energy = 0.5 * vmag * vmag - mu / rmag;
+        let n = geometry::equatorial_node(&h);
+        let nmag = geometry::euclidean_magnitude(&n);
+        let e_vec = geometry::as_ratio(&geometry::div_quantity(
+            &geometry::cross(&v, &h),
+            mu_quantity,
+        )) - geometry::unit_vector(&r);
+        let ecc_value = geometry::euclidean_magnitude(&e_vec).value();
+        let energy = 0.5 * vmag.value() * vmag.value() - mu / rmag.value();
         if energy.abs() <= EPS {
             return Err(ConversionError::Degenerate("parabolic orbit"));
         }
         let a = -mu / (2.0 * energy);
-        let inc = (h[2] / hmag).clamp(-1.0, 1.0).acos();
-        let raan = if nmag > EPS {
-            wrap_two_pi_raw(n[1].atan2(n[0]))
+        let inc = (h.z() / hmag).value().clamp(-1.0, 1.0).acos();
+        let raan = if nmag.value() > EPS {
+            wrap_two_pi_raw(n.y().value().atan2(n.x().value()))
         } else {
             0.0
         };
-        let hhat = scale(h, 1.0 / hmag);
-        let argp = if nmag > EPS && ecc_value > EPS {
-            wrap_two_pi_raw(dot(cross(n, e_vec), hhat).atan2(dot(n, e_vec)))
+        let hhat = geometry::unit_vector(&h);
+        let argp = if nmag.value() > EPS && ecc_value > EPS {
+            wrap_two_pi_raw(
+                geometry::dot(&geometry::cross(&n, &e_vec), &hhat)
+                    .value()
+                    .atan2(geometry::dot(&n, &e_vec).value()),
+            )
         } else if ecc_value > EPS {
             // Equatorial orbit: periapsis direction is e_vec projected to the equatorial plane.
-            wrap_two_pi_raw(e_vec[1].atan2(e_vec[0]))
+            wrap_two_pi_raw(e_vec.y().value().atan2(e_vec.x().value()))
         } else {
             0.0
         };
         let nu = if ecc_value > EPS {
             wrap_two_pi_raw(
-                (dot(cross(e_vec, r), hhat) / (ecc_value * rmag))
-                    .atan2(dot(e_vec, r) / (ecc_value * rmag)),
+                (geometry::dot(&geometry::cross(&e_vec, &r), &hhat).value()
+                    / (ecc_value * rmag.value()))
+                .atan2(geometry::dot(&e_vec, &r).value() / (ecc_value * rmag.value())),
             )
-        } else if nmag > EPS {
+        } else if nmag.value() > EPS {
             wrap_two_pi_raw(
-                (dot(cross(n, r), hhat) / (nmag * rmag)).atan2(dot(n, r) / (nmag * rmag)),
+                (geometry::dot(&geometry::cross(&n, &r), &hhat).value()
+                    / (nmag.value() * rmag.value()))
+                .atan2(geometry::dot(&n, &r).value() / (nmag.value() * rmag.value())),
             )
         } else {
-            wrap_two_pi_raw(r[1].atan2(r[0]))
+            wrap_two_pi_raw(r.y().value().atan2(r.x().value()))
         };
         let eccentricity =
             Eccentricity::new(ecc_value).ok_or(ConversionError::InvalidEccentricity(ecc_value))?;
@@ -374,14 +391,6 @@ fn validate_finite(field: &'static str, value: f64) -> Result<(), ConversionErro
     } else {
         Err(ConversionError::NonFiniteValue { field, value })
     }
-}
-
-fn vec3_from_pos<C: ReferenceCenter, F: ReferenceFrame>(p: &Position<C, F, Kilometer>) -> [f64; 3] {
-    [p.x().value(), p.y().value(), p.z().value()]
-}
-
-fn vec3_from_vel<F: ReferenceFrame>(v: &Velocity<F, KmPerSecond>) -> [f64; 3] {
-    [v.x().value(), v.y().value(), v.z().value()]
 }
 
 #[cfg(test)]

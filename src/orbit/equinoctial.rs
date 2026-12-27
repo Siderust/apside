@@ -29,10 +29,7 @@ use crate::{
     },
     Eccentricity,
 };
-use crate::{
-    state::CartesianState,
-    vec3::{cross, dot, norm, scale, sub},
-};
+use crate::{geometry, state::CartesianState};
 use affn::{
     cartesian::{Position, Velocity},
     centers::ReferenceCenter,
@@ -79,8 +76,8 @@ pub(crate) fn basis([h, k]: [f64; 2]) -> Result<[[f64; 3]; 2], ElementError> {
         return Err(ElementError::Retrograde);
     }
     Ok([
-        scale([1.0 + h * h - k * k, 2.0 * h * k, -2.0 * k], 1.0 / d),
-        scale([2.0 * h * k, 1.0 - h * h + k * k, 2.0 * h], 1.0 / d),
+        [(1.0 + h * h - k * k) / d, (2.0 * h * k) / d, (-2.0 * k) / d],
+        [(2.0 * h * k) / d, (1.0 - h * h + k * k) / d, (2.0 * h) / d],
     ])
 }
 
@@ -234,39 +231,43 @@ impl<C: ReferenceCenter<Params = ()>, F: ReferenceFrame> Equinoctial<C, F> {
         state: &CartesianState<C, F>,
         mu: GravitationalParameter,
     ) -> Result<Self, ElementError> {
-        let r = state.position.as_array().map(|x| x.value());
-        let v = state.velocity.as_array().map(|x| x.value());
-        let radius = norm(r);
-        let momentum = cross(r, v);
-        let magnitude = norm(momentum);
-        if ![radius, magnitude, mu.value()]
+        let r = geometry::displacement(&state.position);
+        let v = state.velocity;
+        let radius = geometry::euclidean_magnitude(&r);
+        let momentum = geometry::cross(&r, &v);
+        let magnitude = geometry::euclidean_magnitude(&momentum);
+        if ![radius.value(), magnitude.value(), mu.value()]
             .iter()
             .all(|x| x.is_finite() && *x > 0.0)
         {
             return Err(ElementError::Invalid);
         }
-        let pole = scale(momentum, 1.0 / magnitude);
-        let d = 1.0 + pole[2];
+        let pole = geometry::unit_vector(&momentum);
+        let d = 1.0 + pole.z().value();
         if d <= 1e-12 {
             return Err(ElementError::Retrograde);
         }
-        let inclination = [-pole[1] / d, pole[0] / d];
+        let inclination = [-pole.y().value() / d, pole.x().value() / d];
         let [x, y] = basis(inclination)?;
-        let e = sub(
-            scale(cross(v, momentum), 1.0 / mu.value()),
-            scale(r, 1.0 / radius),
-        );
-        let (f, g) = (dot(e, x), dot(e, y));
+        let x = geometry::from_ratio_array::<F>(x);
+        let y = geometry::from_ratio_array::<F>(y);
+        let e = geometry::as_ratio(&geometry::div_quantity(&geometry::cross(&v, &momentum), mu))
+            - geometry::unit_vector(&r);
+        let (f, g) = (geometry::dot(&e, &x).value(), geometry::dot(&e, &y).value());
         let complement = 1.0 - (f * f + g * g);
         if complement <= 0.0 {
             return Err(ElementError::NonElliptic);
         }
-        let axis = Kilometers::new(magnitude * magnitude / mu.value() / complement);
+        let axis = Kilometers::new(magnitude.value() * magnitude.value() / mu.value() / complement);
         Self::new(
             axis,
             [f, g],
             inclination,
-            Radians::new(dot(r, y).atan2(dot(r, x))),
+            Radians::new(
+                geometry::dot(&r, &y)
+                    .value()
+                    .atan2(geometry::dot(&r, &x).value()),
+            ),
             mu,
         )
     }
@@ -279,17 +280,27 @@ impl<C: ReferenceCenter<Params = ()>, F: ReferenceFrame> Equinoctial<C, F> {
         let p = self.axis.value() * (1.0 - (f * f + g * g));
         let radius = p / (1.0 + (f * c + g * s));
         let speed = (self.mu.value() / p).sqrt();
-        let r = core::array::from_fn::<_, 3, _>(|i| radius * (c * x[i] + s * y[i]));
-        let v = core::array::from_fn::<_, 3, _>(|i| speed * ((f + c) * y[i] - (g + s) * x[i]));
-        if ![radius, speed, norm(r), norm(v)]
-            .iter()
-            .all(|x| x.is_finite() && *x > 0.0)
+        let position = Position::new(
+            radius * (c * x[0] + s * y[0]),
+            radius * (c * x[1] + s * y[1]),
+            radius * (c * x[2] + s * y[2]),
+        );
+        let velocity = Velocity::new(
+            speed * ((f + c) * y[0] - (g + s) * x[0]),
+            speed * ((f + c) * y[1] - (g + s) * x[1]),
+            speed * ((f + c) * y[2] - (g + s) * x[2]),
+        );
+        if ![
+            radius,
+            speed,
+            position.distance().value(),
+            geometry::euclidean_magnitude(&velocity).value(),
+        ]
+        .iter()
+        .all(|x| x.is_finite() && *x > 0.0)
         {
             return Err(ElementError::Invalid);
         }
-        Ok(CartesianState::new(
-            Position::new(r[0], r[1], r[2]),
-            Velocity::new(v[0], v[1], v[2]),
-        ))
+        Ok(CartesianState::new(position, velocity))
     }
 }

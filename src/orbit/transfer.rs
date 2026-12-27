@@ -18,7 +18,8 @@
 //! - Vallado, D. A. (2013). *Fundamentals of Astrodynamics and Applications*.
 
 use crate::qtty::dynamics::{
-    GravitationalParameter, KmPerSeconds, SpecificAngularMomentum, SpecificOrbitalEnergy,
+    GravitationalParameter, KmPerSeconds, KmSquaredPerSecond, SpecificAngularMomentum,
+    SpecificOrbitalEnergy,
 };
 use crate::qtty::length::Kilometers;
 #[cfg(not(any(feature = "std", test)))]
@@ -27,9 +28,9 @@ use crate::qtty::Second;
 use affn::centers::ReferenceCenter;
 use affn::frames::ReferenceFrame;
 
+use crate::geometry;
 use crate::problem::KeplerProblem;
 use crate::state::CartesianState;
-use crate::vec3::{cross, norm};
 
 /// Errors returned by fallible transfer helpers.
 #[derive(Debug, Clone, Copy, PartialEq, thiserror::Error)]
@@ -116,19 +117,9 @@ pub fn specific_orbital_energy<C: ReferenceCenter, F: ReferenceFrame>(
     state: &CartesianState<C, F>,
     mu: GravitationalParameter,
 ) -> SpecificOrbitalEnergy {
-    let r = [
-        state.position().x().value(),
-        state.position().y().value(),
-        state.position().z().value(),
-    ];
-    let v = [
-        state.velocity().x().value(),
-        state.velocity().y().value(),
-        state.velocity().z().value(),
-    ];
-    SpecificOrbitalEnergy::new(
-        0.5 * (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) - mu.value() / norm(r),
-    )
+    let radius = geometry::euclidean_magnitude(&geometry::displacement(state.position()));
+    let speed = geometry::euclidean_magnitude(state.velocity());
+    SpecificOrbitalEnergy::new(0.5 * speed.value() * speed.value() - mu.value() / radius.value())
 }
 
 /// Computes specific angular momentum magnitude `|r × v|` in km²/s.
@@ -153,17 +144,9 @@ pub fn specific_orbital_energy<C: ReferenceCenter, F: ReferenceFrame>(
 pub fn specific_angular_momentum<C: ReferenceCenter, F: ReferenceFrame>(
     state: &CartesianState<C, F>,
 ) -> SpecificAngularMomentum {
-    let r = [
-        state.position().x().value(),
-        state.position().y().value(),
-        state.position().z().value(),
-    ];
-    let v = [
-        state.velocity().x().value(),
-        state.velocity().y().value(),
-        state.velocity().z().value(),
-    ];
-    SpecificAngularMomentum::new(norm(cross(r, v)))
+    let momentum = geometry::cross(&geometry::displacement(state.position()), state.velocity())
+        .to_unit::<KmSquaredPerSecond>();
+    geometry::euclidean_magnitude(&momentum)
 }
 
 /// Computes ideal Hohmann transfer impulses between coplanar circular orbits.
