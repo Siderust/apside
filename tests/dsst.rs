@@ -48,7 +48,7 @@ fn propagate_mean() {
     assert!(propagate(&[], &mean, end, policy).is_err());
     assert!(propagate(&models, &mean, end, Integration { steps: 1, ..policy }).is_err());
     let y = propagate(&models, &mean, end, policy).unwrap();
-    let [q, p] = checked(&models, &y, end).unwrap().elements.inclination();
+    let [q, p] = checked(&models, &y, end).unwrap().elements.inclination().0;
     let node = -1.5e-3 * n * (6378_f64 / (8000. * 0.99)).powi(2) * 0.6;
     assert!((p.atan2(q) - 3600. * node).abs() < 1e-10);
     assert!(reconstruct(&models, &y, end).is_ok());

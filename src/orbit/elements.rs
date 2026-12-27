@@ -26,7 +26,7 @@ use crate::qtty::angular::Radians;
 use crate::qtty::dynamics::{GravitationalParameter, KmPerSecond};
 use crate::qtty::length::{Kilometer, Kilometers};
 #[cfg(not(any(feature = "std", test)))]
-use crate::qtty::{Real, Transcendental};
+use crate::qtty::Transcendental;
 use affn::cartesian::{Displacement, Position, Velocity};
 use affn::centers::ReferenceCenter;
 use affn::conic::{ConicOrientation, ConicValidationError, OrientedConic, SemiMajorAxisParam};
@@ -72,10 +72,23 @@ pub enum ConversionError {
     },
 }
 
-/// Classical Keplerian elements with typed distance and angular quantities.
+/// Classical Keplerian elements relative to center `C` in frame `F`.
+/// The caller supplies μ for that center. Changing the center requires a
+/// physical transformation of the Cartesian state.
+///
+/// ```compile_fail,E0308
+/// use apside::{affn::{centers::ReferenceCenter, frames::ICRS},
+///     elements::KeplerianElements, qtty::dynamics::GravitationalParameter,
+///     state::CartesianState};
+/// fn relabel<A: ReferenceCenter<Params = ()>, B: ReferenceCenter<Params = ()>>(
+///     state: &CartesianState<A, ICRS>, mu: GravitationalParameter,
+/// ) -> CartesianState<B, ICRS> {
+///     KeplerianElements::from_cartesian(state, mu).unwrap().try_to_cartesian(mu).unwrap()
+/// }
+/// ```
 #[derive(Debug, Clone, Copy)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-pub struct KeplerianElements<F: ReferenceFrame> {
+pub struct KeplerianElements<C: ReferenceCenter, F: ReferenceFrame> {
     /// Semi-major axis in kilometres; negative for hyperbolic trajectories.
     pub semi_major_axis: Kilometers,
     /// Dimensionless eccentricity.
@@ -88,10 +101,10 @@ pub struct KeplerianElements<F: ReferenceFrame> {
     pub arg_periapsis: Radians,
     /// True anomaly in radians.
     pub true_anomaly: Radians,
-    _frame: PhantomData<F>,
+    _frame: PhantomData<(C, F)>,
 }
 
-impl<F: ReferenceFrame> KeplerianElements<F> {
+impl<C: ReferenceCenter, F: ReferenceFrame> KeplerianElements<C, F> {
     /// Creates validated Keplerian elements.
     ///
     /// # Errors
@@ -109,7 +122,7 @@ impl<F: ReferenceFrame> KeplerianElements<F> {
     ///
     /// #[derive(Debug, Clone, Copy)] struct F; impl apside::affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
     ///
-    /// let el = KeplerianElements::<F>::new(
+    /// let el = KeplerianElements::<(), F>::new(
     ///     Kilometers::new(7000.0),
     ///     Eccentricity::new_unchecked(0.01),
     ///     Radians::new(0.5),
@@ -219,7 +232,7 @@ impl<F: ReferenceFrame> KeplerianElements<F> {
     /// #[derive(Debug, Clone, Copy)] struct F; impl apside::affn::frames::ReferenceFrame for F { fn frame_name() -> &'static str { "F" } }
     ///
     /// // Circular orbit: radius equals semi-major axis at every true anomaly.
-    /// let el = KeplerianElements::<F>::new(
+    /// let el = KeplerianElements::<C, F>::new(
     ///     Kilometers::new(7000.0),
     ///     Eccentricity::new_unchecked(0.0),
     ///     Radians::new(0.5),
@@ -227,25 +240,27 @@ impl<F: ReferenceFrame> KeplerianElements<F> {
     ///     Radians::new(0.0),
     ///     Radians::new(0.0),
     /// ).unwrap();
-    /// let state = el.try_to_cartesian::<C>(GravitationalParameter::new(398600.4418)).unwrap();
+    /// let state = el.try_to_cartesian(GravitationalParameter::new(398600.4418)).unwrap();
     /// let r = state.position();
     /// assert!((r.x().value().hypot(r.y().value()).hypot(r.z().value()) - 7000.0).abs() < 1.0);
     /// ```
-    pub fn try_to_cartesian<C: ReferenceCenter<Params = ()>>(
+    pub fn try_to_cartesian(
         &self,
         mu: GravitationalParameter,
-    ) -> Result<CartesianState<C, F>, ConversionError> {
+    ) -> Result<CartesianState<C, F>, ConversionError>
+    where
+        C: ReferenceCenter<Params = ()>,
+    {
         let mu_val = mu.value();
         if !mu_val.is_finite() || mu_val <= 0.0 {
             return Err(ConversionError::Degenerate(
                 "non-positive or non-finite gravitational parameter",
             ));
         }
-        let a = self.semi_major_axis.value();
         let e = self.eccentricity.value();
         let nu = self.true_anomaly.value();
-        let p = a * (1.0 - e * e);
-        if p <= 0.0 {
+        let p = self.semi_major_axis * (1.0 - e * e);
+        if p.value() <= 0.0 {
             return Err(ConversionError::Degenerate(
                 "non-positive semi-latus rectum",
             ));
@@ -255,18 +270,18 @@ impl<F: ReferenceFrame> KeplerianElements<F> {
             return Err(ConversionError::Degenerate("degenerate orbit denominator"));
         }
         let r = p / denom;
-        let root = (mu_val / p).sqrt();
+        let root = super::transfer::circular_speed(mu, p);
         let rotation = Rotation3::from_euler_zxz(self.arg_periapsis, self.inclination, self.raan)
             .map_err(|_| ConversionError::Degenerate("invalid orbital orientation"))?;
         let r_ijk = rotation.apply_vec(Displacement::<F, Kilometer>::new(
             r * nu.cos(),
             r * nu.sin(),
-            0.0,
+            0.0.into(),
         ));
         let v_ijk = rotation.apply_vec(Velocity::<F, KmPerSecond>::new(
             -root * nu.sin(),
             root * (e + nu.cos()),
-            0.0,
+            0.0.into(),
         ));
         Ok(CartesianState::new(
             Position::<C, F, Kilometer>::new(r_ijk.x(), r_ijk.y(), r_ijk.z()),
@@ -299,19 +314,17 @@ impl<F: ReferenceFrame> KeplerianElements<F> {
     /// let vel = Velocity::new(0.0, 7.546, 0.0);
     /// let state = CartesianState::<C, F>::new(pos, vel);
     /// let mu = GravitationalParameter::new(398600.4418);
-    /// let el = KeplerianElements::<F>::from_cartesian(&state, mu).unwrap();
+    /// let el = KeplerianElements::<C, F>::from_cartesian(&state, mu).unwrap();
     /// assert!((el.semi_major_axis.value() - 7000.0).abs() < 10.0);
     /// ```
-    pub fn from_cartesian<C: ReferenceCenter>(
+    pub fn from_cartesian(
         state: &CartesianState<C, F>,
         mu: GravitationalParameter,
     ) -> Result<Self, ConversionError> {
         let r = geometry::displacement(state.position());
         let v = *state.velocity();
-        let mu_quantity = mu;
-        let mu = mu.value();
-        validate_finite("mu", mu)?;
-        if mu <= 0.0 {
+        validate_finite("mu", mu.value())?;
+        if mu.value() <= 0.0 {
             return Err(ConversionError::Degenerate(
                 "non-positive gravitational parameter",
             ));
@@ -321,23 +334,20 @@ impl<F: ReferenceFrame> KeplerianElements<F> {
         if rmag.value() <= EPS {
             return Err(ConversionError::Degenerate("zero position"));
         }
-        let h = geometry::cross(&r, &v);
+        let h = geometry::cross(&r, &v).to_unit::<super::KmSquaredPerSecond>();
         let hmag = geometry::euclidean_magnitude(&h);
         if hmag.value() <= EPS {
             return Err(ConversionError::Degenerate("zero angular momentum"));
         }
         let n = geometry::equatorial_node(&h);
         let nmag = geometry::euclidean_magnitude(&n);
-        let e_vec = geometry::as_ratio(&geometry::div_quantity(
-            &geometry::cross(&v, &h),
-            mu_quantity,
-        )) - geometry::unit_vector(&r);
+        let e_vec = super::eccentricity_vector(&r, &v, &h, mu);
         let ecc_value = geometry::euclidean_magnitude(&e_vec).value();
-        let energy = 0.5 * vmag.value() * vmag.value() - mu / rmag.value();
-        if energy.abs() <= EPS {
+        let energy = super::transfer::energy(mu, rmag, vmag);
+        if energy.abs().value() <= EPS {
             return Err(ConversionError::Degenerate("parabolic orbit"));
         }
-        let a = -mu / (2.0 * energy);
+        let a = (-mu / (energy * 2.0)).to::<Kilometer>();
         let inc = (h.z() / hmag).value().clamp(-1.0, 1.0).acos();
         let raan = if nmag.value() > EPS {
             wrap_two_pi_raw(n.y().value().atan2(n.x().value()))
@@ -375,7 +385,7 @@ impl<F: ReferenceFrame> KeplerianElements<F> {
         let eccentricity =
             Eccentricity::new(ecc_value).ok_or(ConversionError::InvalidEccentricity(ecc_value))?;
         Self::new(
-            Kilometers::new(a),
+            a,
             eccentricity,
             Radians::new(inc),
             Radians::new(raan),
@@ -429,7 +439,7 @@ mod tests {
 
     #[test]
     fn round_trip_moderate_eccentricity() {
-        let el = KeplerianElements::<Frame>::new(
+        let el = KeplerianElements::<Center, Frame>::new(
             Kilometers::new(12000.0),
             Eccentricity::new(0.2).unwrap(),
             Radians::new(0.4),
@@ -439,7 +449,7 @@ mod tests {
         )
         .unwrap();
         let st = el
-            .try_to_cartesian::<Center>(GravitationalParameter::new(398600.4418))
+            .try_to_cartesian(GravitationalParameter::new(398600.4418))
             .unwrap();
         let back = KeplerianElements::from_cartesian(&st, GravitationalParameter::new(398600.4418))
             .unwrap();
@@ -449,7 +459,7 @@ mod tests {
 
     #[test]
     fn new_rejects_negative_eccentricity() {
-        let err = KeplerianElements::<Frame>::new(
+        let err = KeplerianElements::<Center, Frame>::new(
             Kilometers::new(7000.0),
             Eccentricity::new_unchecked(-0.1),
             Radians::new(0.0),
@@ -462,7 +472,7 @@ mod tests {
 
     #[test]
     fn new_rejects_inclination_out_of_range() {
-        let err = KeplerianElements::<Frame>::new(
+        let err = KeplerianElements::<Center, Frame>::new(
             Kilometers::new(7000.0),
             Eccentricity::new_unchecked(0.1),
             Radians::new(PI + 0.1),
@@ -475,7 +485,7 @@ mod tests {
 
     #[test]
     fn conic_kind_classifies_parabolic_and_hyperbolic() {
-        let parabolic = KeplerianElements::<Frame>::new(
+        let parabolic = KeplerianElements::<Center, Frame>::new(
             Kilometers::new(7000.0),
             Eccentricity::new_unchecked(1.0),
             Radians::new(0.0),
@@ -486,7 +496,7 @@ mod tests {
         .unwrap();
         assert_eq!(parabolic.conic_kind(), ConicRegime::Parabolic);
 
-        let hyperbolic = KeplerianElements::<Frame>::new(
+        let hyperbolic = KeplerianElements::<Center, Frame>::new(
             Kilometers::new(-40000.0),
             Eccentricity::new_unchecked(1.5),
             Radians::new(0.0),
@@ -505,13 +515,15 @@ mod tests {
             Position::<Center, Frame, Kilometer>::new(0.0, 0.0, 0.0),
             Velocity::<Frame, KmPerSecond>::new(0.0, 7.5, 0.0),
         );
-        assert!(KeplerianElements::<Frame>::from_cartesian(&zero_position, mu).is_err());
+        assert!(KeplerianElements::<Center, Frame>::from_cartesian(&zero_position, mu).is_err());
 
         let zero_angular_momentum = CartesianState::<Center, Frame>::new(
             Position::<Center, Frame, Kilometer>::new(7000.0, 0.0, 0.0),
             Velocity::<Frame, KmPerSecond>::new(7.5, 0.0, 0.0),
         );
-        assert!(KeplerianElements::<Frame>::from_cartesian(&zero_angular_momentum, mu).is_err());
+        assert!(
+            KeplerianElements::<Center, Frame>::from_cartesian(&zero_angular_momentum, mu).is_err()
+        );
     }
 
     #[test]
@@ -521,13 +533,13 @@ mod tests {
             Position::<Center, Frame, Kilometer>::new(7000.0, 0.0, 0.0),
             Velocity::<Frame, KmPerSecond>::new(0.0, 6.5, 0.0),
         );
-        let el = KeplerianElements::<Frame>::from_cartesian(&state, mu);
+        let el = KeplerianElements::<Center, Frame>::from_cartesian(&state, mu);
         assert!(el.is_ok(), "{el:?}");
     }
 
     #[test]
     fn new_rejects_incoherent_regime_signs() {
-        let elliptic = KeplerianElements::<Frame>::new(
+        let elliptic = KeplerianElements::<Center, Frame>::new(
             Kilometers::new(-7000.0),
             Eccentricity::new_unchecked(0.5),
             Radians::new(0.0),
@@ -540,7 +552,7 @@ mod tests {
             Err(ConversionError::IncoherentRegime { .. })
         ));
 
-        let hyperbolic = KeplerianElements::<Frame>::new(
+        let hyperbolic = KeplerianElements::<Center, Frame>::new(
             Kilometers::new(7000.0),
             Eccentricity::new_unchecked(1.5),
             Radians::new(0.0),
@@ -556,7 +568,7 @@ mod tests {
 
     #[test]
     fn try_to_cartesian_rejects_invalid_mu_and_degenerate_geometry() {
-        let el = KeplerianElements::<Frame>::new(
+        let el = KeplerianElements::<Center, Frame>::new(
             Kilometers::new(-10000.0),
             Eccentricity::new_unchecked(1.5),
             Radians::new(0.0),
@@ -566,11 +578,11 @@ mod tests {
         )
         .unwrap();
         assert!(matches!(
-            el.try_to_cartesian::<Center>(GravitationalParameter::new(-1.0)),
+            el.try_to_cartesian(GravitationalParameter::new(-1.0)),
             Err(ConversionError::Degenerate(_))
         ));
 
-        let parabolic = KeplerianElements::<Frame>::new(
+        let parabolic = KeplerianElements::<Center, Frame>::new(
             Kilometers::new(7000.0),
             Eccentricity::new_unchecked(1.0),
             Radians::new(0.0),
@@ -580,14 +592,14 @@ mod tests {
         )
         .unwrap();
         assert!(matches!(
-            parabolic.try_to_cartesian::<Center>(GravitationalParameter::new(398600.4418)),
+            parabolic.try_to_cartesian(GravitationalParameter::new(398600.4418)),
             Err(ConversionError::Degenerate(_))
         ));
     }
 
     #[test]
     fn try_to_cartesian_rejects_non_finite_orientation() {
-        let mut elements = KeplerianElements::<Frame>::new(
+        let mut elements = KeplerianElements::<Center, Frame>::new(
             Kilometers::new(7000.0),
             Eccentricity::new_unchecked(0.1),
             Radians::new(0.5),
@@ -599,7 +611,7 @@ mod tests {
         elements.raan = Radians::new(f64::NAN);
 
         assert!(matches!(
-            elements.try_to_cartesian::<Center>(GravitationalParameter::new(398600.4418)),
+            elements.try_to_cartesian(GravitationalParameter::new(398600.4418)),
             Err(ConversionError::Degenerate("invalid orbital orientation"))
         ));
     }
@@ -607,7 +619,7 @@ mod tests {
     #[test]
     fn try_to_cartesian_rejects_degenerate_orbit_denominator() {
         let nu = (-1.0_f64 / 1.5).acos();
-        let el = KeplerianElements::<Frame>::new(
+        let el = KeplerianElements::<Center, Frame>::new(
             Kilometers::new(-10000.0),
             Eccentricity::new_unchecked(1.5),
             Radians::new(0.0),
@@ -617,7 +629,7 @@ mod tests {
         )
         .unwrap();
         assert!(el
-            .try_to_cartesian::<Center>(GravitationalParameter::new(398600.4418))
+            .try_to_cartesian(GravitationalParameter::new(398600.4418))
             .is_err());
     }
 
@@ -627,13 +639,13 @@ mod tests {
             Position::<Center, Frame, Kilometer>::new(7000.0, 0.0, 0.0),
             Velocity::<Frame, KmPerSecond>::new(0.0, 7.5, 0.0),
         );
-        assert!(KeplerianElements::<Frame>::from_cartesian(
+        assert!(KeplerianElements::<Center, Frame>::from_cartesian(
             &state,
             GravitationalParameter::new(-1.0)
         )
         .is_err());
         assert!(matches!(
-            KeplerianElements::<Frame>::from_cartesian(
+            KeplerianElements::<Center, Frame>::from_cartesian(
                 &state,
                 GravitationalParameter::new(f64::NAN)
             ),
@@ -652,14 +664,14 @@ mod tests {
             Position::<Center, Frame, Kilometer>::new(r, 0.0, 0.0),
             Velocity::<Frame, KmPerSecond>::new(0.0, vy, vz),
         );
-        let el = KeplerianElements::<Frame>::from_cartesian(&state, mu);
+        let el = KeplerianElements::<Center, Frame>::from_cartesian(&state, mu);
         assert!(el.is_ok(), "{el:?}");
     }
 
     #[test]
     fn try_to_cartesian_produces_finite_state() {
         let mu = GravitationalParameter::new(398600.4418);
-        let el = KeplerianElements::<Frame>::new(
+        let el = KeplerianElements::<Center, Frame>::new(
             Kilometers::new(7000.0),
             Eccentricity::new_unchecked(0.1),
             Radians::new(0.5),
@@ -668,7 +680,7 @@ mod tests {
             Radians::new(0.7),
         )
         .unwrap();
-        let state = el.try_to_cartesian::<Center>(mu).unwrap();
+        let state = el.try_to_cartesian(mu).unwrap();
         assert!(state.position().x().value().is_finite());
     }
 }

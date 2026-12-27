@@ -91,8 +91,8 @@ impl<A> Gaussian<A> {
 impl<S: ContinuousScale, C: ReferenceCenter<Params = ()>, F: InertialFrame> Orbit<S, C, F> {
     pub(crate) fn motion(&self) -> Result<f64, Error> {
         let (hi, lo) = self.epoch.raw_seconds_pair();
-        let [k, h] = self.elements.eccentricity();
-        let [q, p] = self.elements.inclination();
+        let [k, h] = self.elements.eccentricity().0;
+        let [q, p] = self.elements.inclination().0;
         if !hi.is_finite() || !lo.is_finite() {
             return Err(Error::Context);
         }
@@ -136,8 +136,8 @@ impl<S: ContinuousScale, C: ReferenceCenter<Params = ()>, F: InertialFrame> Orbi
         let e = &self.elements;
         let a = e.semi_major_axis().value();
         let mu = e.mu().value();
-        let [k, h] = e.eccentricity();
-        let [q, p] = e.inclination();
+        let [k, h] = e.eccentricity().0;
+        let [q, p] = e.inclination().0;
         let [x, y] = basis([q, p]).map_err(|_| Error::Unsupported)?;
         let r = s.position.as_array().map(|u| u.value());
         let v = s.velocity.as_array().map(|u| u.value());

@@ -7,7 +7,7 @@ use apside::{
         cartesian::{Position, Velocity},
         frames::ICRS,
     },
-    equinoctial::{ElementError, Equinoctial},
+    equinoctial::{EccentricityVector, ElementError, Equinoctial, InclinationVector},
     qtty::{angular::Radians, dynamics::GravitationalParameter, length::Kilometers},
     state::CartesianState,
 };
@@ -15,7 +15,13 @@ use core::f64::consts::{PI, TAU};
 type Orbit = Equinoctial<(), ICRS>;
 const MU: GravitationalParameter = GravitationalParameter::new(398600.4418);
 fn orbit(e: [f64; 2], i: [f64; 2], angle: f64) -> Result<Orbit, ElementError> {
-    Orbit::new(Kilometers::new(7000.), e, i, Radians::new(angle), MU)
+    Orbit::new(
+        Kilometers::new(7000.),
+        EccentricityVector(e),
+        InclinationVector(i),
+        Radians::new(angle),
+        MU,
+    )
 }
 #[test]
 fn circular_and_equatorial_limits() {
@@ -30,8 +36,8 @@ fn circular_and_equatorial_limits() {
             let recovered = Orbit::from_cartesian(&initial, MU).unwrap();
             assert!((recovered.semi_major_axis().value() - 7000.).abs() < 1e-8);
             for j in 0..2 {
-                assert!((recovered.eccentricity()[j] - e[j]).abs() < 1e-13);
-                assert!((recovered.inclination()[j] - i[j]).abs() < 1e-13);
+                assert!((recovered.eccentricity().0[j] - e[j]).abs() < 1e-13);
+                assert!((recovered.inclination().0[j] - i[j]).abs() < 1e-13);
             }
             let result = recovered.to_cartesian().unwrap();
             for j in 0..3 {
@@ -72,7 +78,7 @@ fn rejects_invalid_inputs() {
 fn inclined_ellipse_matches_classical_rotation() {
     use apside::{elements::KeplerianElements, Eccentricity};
     let (node, periapsis, anomaly, inclination) = (0.7_f64, -0.3_f64, 1.8_f64, 0.9_f64);
-    let classical = KeplerianElements::<ICRS>::new(
+    let classical = KeplerianElements::<(), ICRS>::new(
         Kilometers::new(7000.),
         Eccentricity::new(0.35).unwrap(),
         Radians::new(inclination),
@@ -81,7 +87,7 @@ fn inclined_ellipse_matches_classical_rotation() {
         Radians::new(anomaly),
     )
     .unwrap();
-    let reference = classical.try_to_cartesian::<()>(MU).unwrap();
+    let reference = classical.try_to_cartesian(MU).unwrap();
     let varpi = node + periapsis;
     let tilt = (inclination / 2.).tan();
     let expected = orbit(

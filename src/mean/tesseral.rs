@@ -206,7 +206,7 @@ impl<S: ContinuousScale, C: ReferenceCenter<Params = ()>, F: InertialFrame> Mode
     }
     fn prepare(&self, x: &Orbit<S, C, F>) -> Result<(), Error> {
         let n = x.motion()?;
-        let [k, h] = x.elements.eccentricity();
+        let [k, h] = x.elements.eccentricity().0;
         if x.elements.mu() != self.term.mu
             || x.elements.semi_major_axis() * (1. - (k * k + h * h).sqrt()) <= self.term.radius
             || self.spin.band.value() >= n / 2.

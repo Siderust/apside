@@ -17,9 +17,9 @@
 //! already averaged ellipse. It does not interpret the input longitude.
 //!
 //! ```
-//! use apside::{averaging::*,equinoctial::Equinoctial,affn::frames::ICRS,
+//! use apside::{averaging::*,equinoctial::{EccentricityVector, Equinoctial, InclinationVector},affn::frames::ICRS,
 //! qtty::{angular::Radians,length::Kilometers,dynamics::GravitationalParameter}};
-//! let orbit=Equinoctial::<(),ICRS>::new(Kilometers::new(7000.),[0.;2],[0.;2],
+//! let orbit=Equinoctial::<(),ICRS>::new(Kilometers::new(7000.),EccentricityVector([0.;2]),InclinationVector([0.;2]),
 //! Radians::zero(),GravitationalParameter::new(398600.)).unwrap();
 //! let aux=Auxiliary::new(&orbit).unwrap();
 //! let mean = orbit.to_mean_longitude();
@@ -70,8 +70,8 @@ impl Auxiliary {
     pub fn new<C: ReferenceCenter<Params = ()>, F: ReferenceFrame, L>(
         orbit: &Equinoctial<C, F, L>,
     ) -> Result<Self, Error> {
-        let [k, h] = orbit.eccentricity();
-        let [q, p] = orbit.inclination();
+        let [k, h] = orbit.eccentricity().0;
+        let [q, p] = orbit.inclination().0;
         let axis = orbit.semi_major_axis().value();
         let a = (orbit.mu().value() * axis).sqrt();
         let n = a / axis / axis;

@@ -19,10 +19,11 @@
 
 use core::marker::PhantomData;
 
-use crate::qtty::dynamics::GravitationalParameter;
-#[cfg(not(any(feature = "std", test)))]
-use crate::qtty::Real;
 use crate::qtty::Second;
+use crate::qtty::{
+    dynamics::{GravitationalParameter, InverseSecond},
+    Prod,
+};
 use affn::centers::ReferenceCenter;
 use affn::frames::ReferenceFrame;
 
@@ -125,24 +126,28 @@ impl<C: ReferenceCenter, F: ReferenceFrame> KeplerProblem<C, F> {
     where
         C: ReferenceCenter<Params = ()>,
     {
-        let el = KeplerianElements::<F>::from_cartesian(state, self.mu)?;
-        let a = el.semi_major_axis.value();
+        let el = KeplerianElements::<C, F>::from_cartesian(state, self.mu)?;
+        let a = el.semi_major_axis.abs();
         let ecc_value = el.eccentricity.value();
         if !ecc_value.is_finite() || ecc_value < 0.0 {
             return Err(PropagationError::InvalidEccentricity(ecc_value));
         }
+        // Both conics use n = sqrt(μ / |a|³). The dimensionless advance
+        // is the change in mean anomaly in radians.
+        let n = (self.mu / (a * a * a))
+            .to::<Prod<InverseSecond, InverseSecond>>()
+            .sqrt();
+        let advance = (n * dt).value();
         let true_anomaly = match el.conic_kind() {
             ConicRegime::Elliptic => {
-                let n = (self.mu.value() / (a * a * a)).sqrt();
                 let m0 = mean_from_true(TrueAnomaly::new(el.true_anomaly), el.eccentricity);
-                let m = MeanAnomaly::from_value(m0.value() + n * dt.value());
+                let m = MeanAnomaly::from_value(m0.value() + advance);
                 true_from_mean(m, el.eccentricity, AnomalyOptions::default())?
             }
             ConicRegime::Hyperbolic => {
-                let n = (-self.mu.value() / (a * a * a)).sqrt();
                 let f0 = hyperbolic_from_true(TrueAnomaly::new(el.true_anomaly), el.eccentricity);
                 let m0 = mean_from_hyperbolic(f0, el.eccentricity);
-                let m = MeanAnomaly::from_value(m0.value() + n * dt.value());
+                let m = MeanAnomaly::from_value(m0.value() + advance);
                 true_from_hyperbolic(
                     hyperbolic_from_mean(m, el.eccentricity, AnomalyOptions::default())?,
                     el.eccentricity,
@@ -150,7 +155,7 @@ impl<C: ReferenceCenter, F: ReferenceFrame> KeplerProblem<C, F> {
             }
             ConicRegime::Parabolic => return Err(PropagationError::ParabolicUnsupported),
         };
-        let next = KeplerianElements::<F>::new(
+        let next = KeplerianElements::<C, F>::new(
             el.semi_major_axis,
             el.eccentricity,
             el.inclination,
@@ -158,7 +163,7 @@ impl<C: ReferenceCenter, F: ReferenceFrame> KeplerProblem<C, F> {
             el.arg_periapsis,
             true_anomaly.radians(),
         )?;
-        Ok(next.try_to_cartesian::<C>(self.mu)?)
+        Ok(next.try_to_cartesian(self.mu)?)
     }
 }
 

@@ -8,6 +8,10 @@
 //! estimates, vis-viva speed, escape speed, and the classical energy and
 //! angular-momentum invariants.
 //!
+//! Prefer [`try_orbital_period`], [`try_hohmann_delta_v`], [`try_vis_viva_speed`]
+//! and [`try_escape_speed`] for external inputs. The unchecked variants
+//! assume valid inputs and representable intermediate quantities.
+//!
 //! ## Technical scope
 //! Public functions consume typed states and typed quantities. Returned orbital
 //! invariants use [`apside::qtty::dynamics`](crate::qtty::dynamics) aliases for specific energy and
@@ -18,13 +22,12 @@
 //! - Vallado, D. A. (2013). *Fundamentals of Astrodynamics and Applications*.
 
 use crate::qtty::dynamics::{
-    GravitationalParameter, KmPerSeconds, KmSquaredPerSecond, SpecificAngularMomentum,
-    SpecificOrbitalEnergy,
+    GravitationalParameter, KmPerSecond, KmPerSeconds, KmSquaredPerSecond,
+    KmSquaredPerSecondSquared, SpecificAngularMomentum, SpecificOrbitalEnergy,
 };
 use crate::qtty::length::Kilometers;
-#[cfg(not(any(feature = "std", test)))]
-use crate::qtty::Real;
 use crate::qtty::Second;
+use crate::qtty::{dimensionless::Ratio, time::Second as SecondUnit, Prod, Quantity};
 use affn::centers::ReferenceCenter;
 use affn::frames::ReferenceFrame;
 
@@ -47,6 +50,9 @@ pub enum TransferError {
     /// Computation produced a non-finite result.
     #[error("non-finite result")]
     NonFiniteResult,
+    /// A positive period or transfer time underflowed to zero.
+    #[error("orbital time underflow")]
+    TimeUnderflow,
 }
 
 /// Result of an ideal coplanar Hohmann transfer between circular orbits.
@@ -62,7 +68,7 @@ pub struct HohmannResult {
     pub transfer_time: Second,
 }
 
-/// Returns the elliptic orbital period for `a > 0`, or `None` for non-elliptic `a`.
+/// Returns the elliptic orbital period, or `None` on any [`try_orbital_period`] error.
 ///
 /// # Examples
 ///
@@ -85,10 +91,24 @@ pub fn orbital_period<C: ReferenceCenter, F: ReferenceFrame>(
     problem: &KeplerProblem<C, F>,
     semi_major_axis: Kilometers,
 ) -> Option<Second> {
-    let a = semi_major_axis.value();
-    (a > 0.0).then(|| {
-        Second::new(2.0 * core::f64::consts::PI * (a * a * a / problem.mu().value()).sqrt())
-    })
+    try_orbital_period(problem, semi_major_axis).ok()
+}
+
+fn period(mu: GravitationalParameter, a: Kilometers) -> Second {
+    (a * a * a / mu).to::<Prod<SecondUnit, SecondUnit>>().sqrt() * core::f64::consts::TAU
+}
+
+pub(super) fn circular_speed(mu: GravitationalParameter, radius: Kilometers) -> KmPerSeconds {
+    (mu / radius).to::<Prod<KmPerSecond, KmPerSecond>>().sqrt()
+}
+
+pub(super) fn energy(
+    mu: GravitationalParameter,
+    radius: Kilometers,
+    speed: KmPerSeconds,
+) -> SpecificOrbitalEnergy {
+    (speed * 0.5 * speed).to::<KmSquaredPerSecondSquared>()
+        - (mu / radius).to::<KmSquaredPerSecondSquared>()
 }
 
 /// Computes specific orbital energy `ε = v²/2 - μ/r` in km²/s².
@@ -119,7 +139,7 @@ pub fn specific_orbital_energy<C: ReferenceCenter, F: ReferenceFrame>(
 ) -> SpecificOrbitalEnergy {
     let radius = geometry::euclidean_magnitude(&geometry::displacement(state.position()));
     let speed = geometry::euclidean_magnitude(state.velocity());
-    SpecificOrbitalEnergy::new(0.5 * speed.value() * speed.value() - mu.value() / radius.value())
+    energy(mu, radius, speed)
 }
 
 /// Computes specific angular momentum magnitude `|r × v|` in km²/s.
@@ -168,21 +188,14 @@ pub fn hohmann_delta_v(
     r1: Kilometers,
     r2: Kilometers,
 ) -> HohmannResult {
-    let mu = mu.value();
-    let r1 = r1.value();
-    let r2 = r2.value();
-    let a_t = 0.5 * (r1 + r2);
-    let v1 = (mu / r1).sqrt();
-    let v2 = (mu / r2).sqrt();
-    let vt1 = (mu * (2.0 / r1 - 1.0 / a_t)).sqrt();
-    let vt2 = (mu * (2.0 / r2 - 1.0 / a_t)).sqrt();
-    let d1 = (vt1 - v1).abs();
-    let d2 = (v2 - vt2).abs();
+    let a = (r1 + r2) * 0.5;
+    let dv_departure = (vis_viva_speed(mu, r1, a) - circular_speed(mu, r1)).abs();
+    let dv_arrival = (circular_speed(mu, r2) - vis_viva_speed(mu, r2, a)).abs();
     HohmannResult {
-        dv_departure: KmPerSeconds::new(d1),
-        dv_arrival: KmPerSeconds::new(d2),
-        total: KmPerSeconds::new(d1 + d2),
-        transfer_time: Second::new(core::f64::consts::PI * (a_t * a_t * a_t / mu).sqrt()),
+        dv_departure,
+        dv_arrival,
+        total: dv_departure + dv_arrival,
+        transfer_time: period(mu, a) * 0.5,
     }
 }
 
@@ -201,7 +214,9 @@ pub fn hohmann_delta_v(
 /// ```
 #[must_use]
 pub fn vis_viva_speed(mu: GravitationalParameter, r: Kilometers, a: Kilometers) -> KmPerSeconds {
-    KmPerSeconds::new((mu.value() * (2.0 / r.value() - 1.0 / a.value())).sqrt())
+    (mu * (Quantity::<Ratio>::new(2.0) / r - Quantity::<Ratio>::new(1.0) / a))
+        .to::<Prod<KmPerSecond, KmPerSecond>>()
+        .sqrt()
 }
 
 /// Computes two-body escape speed `sqrt(2μ/r)` in km/s.
@@ -220,14 +235,14 @@ pub fn vis_viva_speed(mu: GravitationalParameter, r: Kilometers, a: Kilometers) 
 /// ```
 #[must_use]
 pub fn escape_speed(mu: GravitationalParameter, r: Kilometers) -> KmPerSeconds {
-    KmPerSeconds::new((2.0 * mu.value() / r.value()).sqrt())
+    circular_speed(mu * 2.0, r)
 }
 
 /// Fallible version of [`orbital_period`].
 ///
 /// # Errors
 ///
-/// Returns [`TransferError`] if `mu ≤ 0`, `a ≤ 0`, or the result is not finite.
+/// Returns [`TransferError`] if `mu ≤ 0`, `a ≤ 0`, or the period is non-finite or underflows.
 ///
 /// # Examples
 ///
@@ -256,18 +271,21 @@ pub fn try_orbital_period<C: ReferenceCenter, F: ReferenceFrame>(
     if !a.is_finite() || a <= 0.0 {
         return Err(TransferError::InvalidSemiMajorAxis(a));
     }
-    let t = 2.0 * core::f64::consts::PI * (a * a * a / mu).sqrt();
-    if !t.is_finite() {
+    let t = period(problem.mu(), semi_major_axis);
+    if t.value() == 0.0 {
+        return Err(TransferError::TimeUnderflow);
+    }
+    if !t.value().is_finite() {
         return Err(TransferError::NonFiniteResult);
     }
-    Ok(Second::new(t))
+    Ok(t)
 }
 
 /// Fallible version of [`hohmann_delta_v`].
 ///
 /// # Errors
 ///
-/// Returns [`TransferError`] if inputs are non-positive or the result is not finite.
+/// Returns [`TransferError`] for invalid inputs, non-finite results or time underflow.
 ///
 /// # Examples
 ///
@@ -301,8 +319,11 @@ pub fn try_hohmann_delta_v(
         return Err(TransferError::InvalidRadius("r2", r2_val));
     }
     let result = hohmann_delta_v(mu, r1, r2);
-    if !result.total.value().is_finite() {
+    if !result.total.value().is_finite() || !result.transfer_time.value().is_finite() {
         return Err(TransferError::NonFiniteResult);
+    }
+    if result.transfer_time.value() == 0.0 {
+        return Err(TransferError::TimeUnderflow);
     }
     Ok(result)
 }
@@ -311,7 +332,7 @@ pub fn try_hohmann_delta_v(
 ///
 /// # Errors
 ///
-/// Returns [`TransferError`] if inputs are non-positive or the result is not finite.
+/// Returns [`TransferError`] for invalid μ or radius, zero or non-finite axis, or non-finite speed.
 ///
 /// # Examples
 ///
@@ -410,6 +431,50 @@ mod tests {
         fn frame_name() -> &'static str {
             "F"
         }
+    }
+
+    #[test]
+    fn checked_times_reject_underflow() {
+        let r = Kilometers::new(1e-120);
+        let mu = GravitationalParameter::new(1.);
+        let problem = KeplerProblem::<C, F>::new(mu);
+        assert_eq!(
+            try_orbital_period(&problem, r),
+            Err(TransferError::TimeUnderflow)
+        );
+        assert_eq!(orbital_period(&problem, r), None);
+        assert_eq!(
+            try_hohmann_delta_v(mu, r, r),
+            Err(TransferError::TimeUnderflow)
+        );
+    }
+
+    #[test]
+    fn hohmann_rejects_unrepresentable_time_with_finite_impulses() {
+        let r = Kilometers::new(1e110);
+        let mu = GravitationalParameter::new(1.);
+        assert!(hohmann_delta_v(mu, r, r).total.value().is_finite());
+        assert_eq!(
+            try_hohmann_delta_v(mu, r, r),
+            Err(TransferError::NonFiniteResult)
+        );
+    }
+
+    #[test]
+    fn hohmann_matches_analytic_apsis_speeds_in_both_directions() {
+        // μ = 1 km³/s², apsides 1 and 3 km imply a = 2 km, h² = 3/2 km⁴/s².
+        // Compare h/r with circular speeds, allowing for floating-point roundoff.
+        let mu = GravitationalParameter::new(1.);
+        let (r1, r2) = (Kilometers::new(1.), Kilometers::new(3.));
+        let out = try_hohmann_delta_v(mu, r1, r2).unwrap();
+        let back = try_hohmann_delta_v(mu, r2, r1).unwrap();
+        let h = 1.5_f64.sqrt();
+        assert!((out.dv_departure.value() - (h - 1.)).abs() < 1e-14);
+        assert!((out.dv_arrival.value() - (1. / 3_f64.sqrt() - h / 3.)).abs() < 1e-14);
+        assert!((out.transfer_time.value() - core::f64::consts::TAU * 2_f64.sqrt()).abs() < 1e-13);
+        assert_eq!(out.dv_departure, back.dv_arrival);
+        assert_eq!(out.dv_arrival, back.dv_departure);
+        assert_eq!(out.transfer_time, back.transfer_time);
     }
 
     #[test]

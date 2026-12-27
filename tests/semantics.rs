@@ -9,7 +9,7 @@ use apside::{
         centers::ReferenceCenter,
         frames::ICRS,
     },
-    equinoctial::{Equinoctial, MeanLongitude},
+    equinoctial::{EccentricityVector, Equinoctial, InclinationVector, MeanLongitude},
     qtty::{
         angular::Radians,
         dynamics::{GravitationalParameter, J2Coefficient},
@@ -120,8 +120,8 @@ impl MeanTheory for Harmonics {
 fn equinoctial_configuration_is_theory_specific() {
     let elements = Equinoctial::from_mean_longitude(
         Kilometers::new(7000.),
-        [0.1, 0.2],
-        [0.2, 0.],
+        EccentricityVector([0.1, 0.2]),
+        InclinationVector([0.2, 0.]),
         Radians::new(1.),
         GravitationalParameter::new(398600.4418),
     )

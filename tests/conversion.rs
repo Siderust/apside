@@ -6,7 +6,7 @@
 mod support;
 use apside::{
     conversion::*,
-    equinoctial::Equinoctial,
+    equinoctial::{EccentricityVector, Equinoctial, InclinationVector},
     perturbation::*,
     qtty::{angular::Radians, length::Kilometers, Second},
     semantics::Osculating,
@@ -37,8 +37,8 @@ fn same_context() {
         epoch: x.epoch,
         coordinates: Equinoctial::from_mean_longitude(
             Kilometers::new(8004.949439215627),
-            [0.10043248234277617, 0.0003470902741553513],
-            [0.5001245257183662, 7.72878070221879e-05],
+            EccentricityVector([0.10043248234277617, 0.0003470902741553513]),
+            InclinationVector([0.5001245257183662, 7.72878070221879e-05]),
             Radians::new(0.300424596864773),
             mu,
         )
@@ -51,8 +51,9 @@ fn same_context() {
         assert!((e.longitude().value() - 0.3).abs() < 2e-12);
         for (v, w) in e
             .eccentricity()
+            .0
             .into_iter()
-            .chain(e.inclination())
+            .chain(e.inclination().0)
             .zip([0.1, 0., 0.5, 0.])
         {
             assert!((v - w).abs() < 2e-12)
@@ -76,8 +77,8 @@ fn wrap() {
     let angle = core::f64::consts::TAU - 1e-6;
     x.elements = Equinoctial::from_mean_longitude(
         Kilometers::new(8000.),
-        [0.1, 0.],
-        [0.3, -0.3],
+        EccentricityVector([0.1, 0.]),
+        InclinationVector([0.3, -0.3]),
         Radians::new(angle),
         mu,
     )

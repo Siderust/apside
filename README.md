@@ -30,14 +30,14 @@ its velocity points along positive Y at about 7.546 km/s.
 ```rust
 use apside::{
     affn::frames::ICRS,
-    equinoctial::Equinoctial,
+    equinoctial::{EccentricityVector, Equinoctial, InclinationVector},
     qtty::{angular::Radians, dynamics::GravitationalParameter, length::Kilometers},
 };
 
 let orbit = Equinoctial::<(), ICRS>::new(
     Kilometers::new(7000.0),
-    [0.0; 2], // Circular orbit
-    [0.0; 2], // Equatorial plane
+    EccentricityVector([0.0; 2]), // Circular orbit
+    InclinationVector([0.0; 2]), // Equatorial plane
     Radians::new(0.0),
     GravitationalParameter::new(398600.4418), // km³/s²
 ).unwrap();
@@ -46,6 +46,18 @@ let state = orbit.to_cartesian().unwrap();
 assert_eq!(state.position.x().value(), 7000.0);
 assert!((state.velocity.y().value() - 7.54605329).abs() < 1e-8);
 ```
+
+## Migrating orbital elements
+
+Use `KeplerianElements<C, F>` instead of `KeplerianElements<F>`. The center
+comes from the input state when calling `from_cartesian`. Reconstruct with
+`elements.try_to_cartesian(mu)` and supply the same center’s gravitational
+parameter. The type identifies the center but cannot check the value of μ.
+
+For both longitude conventions, wrap the equinoctial pairs as shown above.
+The accessors return the same wrappers. Use `.0` to extract components for
+a numerical kernel. For transfer calculations prefer the `try_*` functions
+and handle `TransferError::TimeUnderflow` when matching errors exhaustively.
 
 ## Documentation
 

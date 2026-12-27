@@ -10,7 +10,7 @@
 //! corrections where that mapping is contractive. No alternate theory,
 //! epoch adjustment or fallback on nonconvergence.
 use crate::{
-    equinoctial::{Equinoctial, MeanLongitude},
+    equinoctial::{EccentricityVector, Equinoctial, InclinationVector, MeanLongitude},
     gaussian::*,
     perturbation::{prepare, Error, Identity, Model},
     semantics::{Mean, MeanContext, MeanTheory, Osculating},
@@ -96,8 +96,8 @@ pub enum Failure {
 pub(crate) fn pack<C: ReferenceCenter<Params = ()>, F: InertialFrame>(
     e: &Equinoctial<C, F, MeanLongitude>,
 ) -> [f64; 6] {
-    let [k, h] = e.eccentricity();
-    let [q, p] = e.inclination();
+    let [k, h] = e.eccentricity().0;
+    let [q, p] = e.inclination().0;
     [
         e.semi_major_axis().value(),
         k,
@@ -111,8 +111,14 @@ pub(crate) fn unpack<C: ReferenceCenter<Params = ()>, F: InertialFrame>(
     [a, k, h, q, p, l]: [f64; 6],
     mu: GravitationalParameter,
 ) -> Result<Equinoctial<C, F, MeanLongitude>, Error> {
-    Equinoctial::from_mean_longitude(Kilometers::new(a), [k, h], [q, p], Radians::new(l), mu)
-        .map_err(|_| Error::Unsupported)
+    Equinoctial::from_mean_longitude(
+        Kilometers::new(a),
+        EccentricityVector([k, h]),
+        InclinationVector([q, p]),
+        Radians::new(l),
+        mu,
+    )
+    .map_err(|_| Error::Unsupported)
 }
 /// Bind supplied mean coordinates to the effective models after validation.
 pub fn bind<'a, S: ContinuousScale, C: ReferenceCenter<Params = ()>, F: InertialFrame>(

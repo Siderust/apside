@@ -59,12 +59,20 @@ pub struct TrueLongitude;
 #[derive(Debug, Clone, Copy)]
 pub struct MeanLongitude;
 
+/// Dimensionless [e cos ϖ, e sin ϖ]. Orbit construction checks e < 1.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct EccentricityVector(pub [f64; 2]);
+
+/// Dimensionless [tan(i/2) cos Ω, tan(i/2) sin Ω]. Orbit construction checks the pole.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct InclinationVector(pub [f64; 2]);
+
 /// Validated elements tied to a center, frame and central gravity parameter.
 #[derive(Debug, Clone, Copy)]
 pub struct Equinoctial<C: ReferenceCenter<Params = ()>, F: ReferenceFrame, L = TrueLongitude> {
     axis: Kilometers,
-    eccentricity: [f64; 2],
-    inclination: [f64; 2],
+    eccentricity: EccentricityVector,
+    inclination: InclinationVector,
     longitude: Radians,
     mu: GravitationalParameter,
     tags: PhantomData<(C, F, L)>,
@@ -85,8 +93,8 @@ impl<C: ReferenceCenter<Params = ()>, F: ReferenceFrame, L> Equinoctial<C, F, L>
     /// Validate positive a and μ, finite pairs and longitude, and wrap L.
     fn validated(
         axis: Kilometers,
-        eccentricity: [f64; 2],
-        inclination: [f64; 2],
+        eccentricity: EccentricityVector,
+        inclination: InclinationVector,
         longitude: Radians,
         mu: GravitationalParameter,
     ) -> Result<Self, ElementError> {
@@ -95,17 +103,18 @@ impl<C: ReferenceCenter<Params = ()>, F: ReferenceFrame, L> Equinoctial<C, F, L>
             .all(|x| x.is_finite() && *x > 0.0)
             || !longitude.value().is_finite()
             || !eccentricity
+                .0
                 .iter()
-                .chain(&inclination)
+                .chain(&inclination.0)
                 .all(|x| x.is_finite())
         {
             return Err(ElementError::Invalid);
         }
-        let [f, g] = eccentricity;
+        let [f, g] = eccentricity.0;
         if f * f + g * g >= 1.0 {
             return Err(ElementError::NonElliptic);
         }
-        basis(inclination)?;
+        basis(inclination.0)?;
         let longitude = wrapped(longitude.value());
         Ok(Self {
             axis,
@@ -121,11 +130,11 @@ impl<C: ReferenceCenter<Params = ()>, F: ReferenceFrame, L> Equinoctial<C, F, L>
         self.axis
     }
     /// Dimensionless eccentricity pair.
-    pub fn eccentricity(&self) -> [f64; 2] {
+    pub fn eccentricity(&self) -> EccentricityVector {
         self.eccentricity
     }
     /// Dimensionless inclination pair.
-    pub fn inclination(&self) -> [f64; 2] {
+    pub fn inclination(&self) -> InclinationVector {
         self.inclination
     }
     /// Wrapped longitude in the convention selected by L.
@@ -138,7 +147,7 @@ impl<C: ReferenceCenter<Params = ()>, F: ReferenceFrame, L> Equinoctial<C, F, L>
     }
 
     fn periapsis(&self) -> (f64, Eccentricity) {
-        let [f, g] = self.eccentricity;
+        let [f, g] = self.eccentricity.0;
         // The circular limit uses the same longitude in both conventions.
         let e = (f * f + g * g).sqrt();
         let varpi = if e == 0.0 { 0.0 } else { g.atan2(f) };
@@ -168,8 +177,8 @@ impl<C: ReferenceCenter<Params = ()>, F: ReferenceFrame> Equinoctial<C, F, MeanL
     /// Validate positive a and μ, finite pairs and longitude, and wrap λ.
     pub fn from_mean_longitude(
         axis: Kilometers,
-        eccentricity: [f64; 2],
-        inclination: [f64; 2],
+        eccentricity: EccentricityVector,
+        inclination: InclinationVector,
         longitude: Radians,
         mu: GravitationalParameter,
     ) -> Result<Self, ElementError> {
@@ -204,10 +213,18 @@ impl<C: ReferenceCenter<Params = ()>, F: ReferenceFrame> Equinoctial<C, F, MeanL
 
 impl<C: ReferenceCenter<Params = ()>, F: ReferenceFrame> Equinoctial<C, F> {
     /// Validate positive a and μ, finite pairs and longitude, and wrap L.
+    ///
+    /// ```compile_fail,E0308
+    /// use apside::{affn::frames::ICRS, equinoctial::*};
+    /// fn swapped(x: Equinoctial<(), ICRS>) {
+    ///     let _ = Equinoctial::<(), ICRS>::new(x.semi_major_axis(),
+    ///         x.inclination(), x.eccentricity(), x.longitude(), x.mu());
+    /// }
+    /// ```
     pub fn new(
         axis: Kilometers,
-        eccentricity: [f64; 2],
-        inclination: [f64; 2],
+        eccentricity: EccentricityVector,
+        inclination: InclinationVector,
         longitude: Radians,
         mu: GravitationalParameter,
     ) -> Result<Self, ElementError> {
@@ -234,7 +251,7 @@ impl<C: ReferenceCenter<Params = ()>, F: ReferenceFrame> Equinoctial<C, F> {
         let r = geometry::displacement(&state.position);
         let v = state.velocity;
         let radius = geometry::euclidean_magnitude(&r);
-        let momentum = geometry::cross(&r, &v);
+        let momentum = geometry::cross(&r, &v).to_unit::<super::KmSquaredPerSecond>();
         let magnitude = geometry::euclidean_magnitude(&momentum);
         if ![radius.value(), magnitude.value(), mu.value()]
             .iter()
@@ -251,18 +268,17 @@ impl<C: ReferenceCenter<Params = ()>, F: ReferenceFrame> Equinoctial<C, F> {
         let [x, y] = basis(inclination)?;
         let x = geometry::from_ratio_array::<F>(x);
         let y = geometry::from_ratio_array::<F>(y);
-        let e = geometry::as_ratio(&geometry::div_quantity(&geometry::cross(&v, &momentum), mu))
-            - geometry::unit_vector(&r);
-        let (f, g) = (geometry::dot(&e, &x).value(), geometry::dot(&e, &y).value());
+        let e = super::eccentricity_vector(&r, &v, &momentum, mu);
+        let (f, g) = (e.dot(&x).value(), e.dot(&y).value());
         let complement = 1.0 - (f * f + g * g);
         if complement <= 0.0 {
             return Err(ElementError::NonElliptic);
         }
-        let axis = Kilometers::new(magnitude.value() * magnitude.value() / mu.value() / complement);
+        let axis = (magnitude * magnitude / mu / complement).to::<crate::qtty::length::Kilometer>();
         Self::new(
             axis,
-            [f, g],
-            inclination,
+            EccentricityVector([f, g]),
+            InclinationVector(inclination),
             Radians::new(
                 geometry::dot(&r, &y)
                     .value()
@@ -274,12 +290,12 @@ impl<C: ReferenceCenter<Params = ()>, F: ReferenceFrame> Equinoctial<C, F> {
 
     /// Reconstruct position and velocity. Reject overflow or collapsed scales.
     pub fn to_cartesian(&self) -> Result<CartesianState<C, F>, ElementError> {
-        let [x, y] = basis(self.inclination)?;
-        let [f, g] = self.eccentricity;
+        let [x, y] = basis(self.inclination.0)?;
+        let [f, g] = self.eccentricity.0;
         let (s, c) = self.longitude.value().sin_cos();
-        let p = self.axis.value() * (1.0 - (f * f + g * g));
+        let p = self.axis * (1.0 - (f * f + g * g));
         let radius = p / (1.0 + (f * c + g * s));
-        let speed = (self.mu.value() / p).sqrt();
+        let speed = super::transfer::circular_speed(self.mu, p);
         let position = Position::new(
             radius * (c * x[0] + s * y[0]),
             radius * (c * x[1] + s * y[1]),
@@ -291,8 +307,8 @@ impl<C: ReferenceCenter<Params = ()>, F: ReferenceFrame> Equinoctial<C, F> {
             speed * ((f + c) * y[2] - (g + s) * x[2]),
         );
         if ![
-            radius,
-            speed,
+            radius.value(),
+            speed.value(),
             position.distance().value(),
             geometry::euclidean_magnitude(&velocity).value(),
         ]
