@@ -51,6 +51,8 @@ Equinoctial coordinates default to true longitude. Use
 ellipse at the same epoch. Converting between mean and osculating states
 requires a separate model-specific averaging or reconstruction step.
 
+With `dsst`, see [the dsst contract](src/dsst.rs) and [executable examples](tests/dsst.rs).
+
 ## Crate boundary
 
 With `dsst`, see [the drag contract](src/drag.rs) and [executable examples](tests/drag.rs).
