@@ -54,4 +54,25 @@ fn decay() {
     assert!(c.axis.value().abs() < 1e-13);
     let n = (398600. / 6800_f64.powi(3)).sqrt();
     assert!((c.eccentricity[1] + da / (6800. * n)).abs() < 1e-15);
+
+    // Repeat with active J2. At zero longitude the circular equatorial
+    // radial force contributes 3 n J2 (R/a)² to the mean longitude rate
+    // and 3/2 J2 (R/a)² to the periodic eccentricity along X. Check both
+    // sources independently with absolute tolerances for Fourier roundoff.
+    let j = 0.001 * (6378_f64 / 6800.).powi(2);
+    let active = Zonal::model(
+        x.elements.mu(),
+        apside::qtty::length::Kilometers::new(6378.),
+        &[0.001],
+        GRID,
+    )
+    .unwrap();
+    let models: [&dyn Model<Sample>; 2] = [&active, &m];
+    let combined = prepare(&models, &x).unwrap();
+    let rates = combined.mean_rates().unwrap();
+    let delta = combined.short_period(Radians::zero()).unwrap();
+    assert!((rates.longitude.value() - 3. * n * j).abs() < 1e-17);
+    assert!((rates.axis.value() - da).abs() < 1e-16);
+    assert!((delta.eccentricity[1] + da / (6800. * n)).abs() < 1e-15);
+    assert!((delta.eccentricity[0] - 1.5 * j).abs() < 1e-15);
 }
