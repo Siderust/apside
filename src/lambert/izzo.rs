@@ -25,8 +25,6 @@ use core::f64::consts::PI;
 #[cfg(not(any(feature = "std", test)))]
 use crate::qtty::{Real, Transcendental};
 
-use crate::vec3::{cross, norm, scale, sub};
-
 use super::error::LambertError;
 
 /// Direction of revolution about the central body.
@@ -439,6 +437,40 @@ fn solve_t_min(lambda: f64, n: u32) -> f64 {
         t_x = tof_dimensionless(x, lambda, n);
     }
     x
+}
+
+/// Dot product of two kilometre-scale arrays in the Lambert kernel.
+#[inline]
+fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
+    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+}
+
+/// Cross product used only by the scalar Lambert kernel.
+#[inline]
+fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
+    [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    ]
+}
+
+/// Euclidean norm of a Lambert-kernel array.
+#[inline]
+fn norm(a: [f64; 3]) -> f64 {
+    dot(a, a).sqrt()
+}
+
+/// Scalar multiplication in the Lambert kernel.
+#[inline]
+fn scale(a: [f64; 3], s: f64) -> [f64; 3] {
+    [a[0] * s, a[1] * s, a[2] * s]
+}
+
+/// Difference of two Lambert-kernel arrays.
+#[inline]
+fn sub(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
+    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

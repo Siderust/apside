@@ -103,22 +103,22 @@ between these states requires model-specific averaging or reconstruction.
 ### Perturbations and propagation
 
 The DSST models use caller-supplied gravity, body positions, atmosphere and
-illumination. Review [Gaussian integration limits](https://github.com/Siderust/apside/blob/main/src/gaussian.rs)
+illumination. Review [Gaussian integration limits](https://github.com/Siderust/apside/blob/main/src/mean/gaussian.rs)
 before choosing a quadrature grid. Run a case with
 `cargo test --features dsst --test zonal`.
 
 | Model or operation | Contract | Executable example |
 | --- | --- | --- |
-| Averaged equations | [`averaging`](https://github.com/Siderust/apside/blob/main/src/averaging.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/averaging.rs) |
-| Model composition | [`perturbation`](https://github.com/Siderust/apside/blob/main/src/perturbation.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/perturbation.rs) |
-| Zonal gravity | [`zonal`](https://github.com/Siderust/apside/blob/main/src/zonal.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/zonal.rs) |
-| Rotating gravity and resonances | [`tesseral`](https://github.com/Siderust/apside/blob/main/src/tesseral.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/tesseral.rs) |
-| Third-body gravity | [`third_body`](https://github.com/Siderust/apside/blob/main/src/third_body.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/third_body.rs) |
-| Atmospheric drag | [`drag`](https://github.com/Siderust/apside/blob/main/src/drag.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/drag.rs) |
-| Solar radiation pressure | [`radiation`](https://github.com/Siderust/apside/blob/main/src/radiation.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/radiation.rs) |
-| Mean and osculating conversion | [`conversion`](https://github.com/Siderust/apside/blob/main/src/conversion.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/conversion.rs) |
-| Mean-state propagation | [`dsst`](https://github.com/Siderust/apside/blob/main/src/dsst.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/dsst.rs) |
-| Secular J₂ sensitivities | [`sensitivity`](https://github.com/Siderust/apside/blob/main/src/sensitivity.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/sensitivity.rs) |
+| Averaged equations | [`averaging`](https://github.com/Siderust/apside/blob/main/src/mean/averaging.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/averaging.rs) |
+| Model composition | [`perturbation`](https://github.com/Siderust/apside/blob/main/src/mean/perturbation.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/perturbation.rs) |
+| Zonal gravity | [`zonal`](https://github.com/Siderust/apside/blob/main/src/mean/zonal.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/zonal.rs) |
+| Rotating gravity and resonances | [`tesseral`](https://github.com/Siderust/apside/blob/main/src/mean/tesseral.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/tesseral.rs) |
+| Third-body gravity | [`third_body`](https://github.com/Siderust/apside/blob/main/src/mean/third_body.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/third_body.rs) |
+| Atmospheric drag | [`drag`](https://github.com/Siderust/apside/blob/main/src/mean/drag.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/drag.rs) |
+| Solar radiation pressure | [`radiation`](https://github.com/Siderust/apside/blob/main/src/mean/radiation.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/radiation.rs) |
+| Mean and osculating conversion | [`conversion`](https://github.com/Siderust/apside/blob/main/src/mean/conversion.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/conversion.rs) |
+| Mean-state propagation | [`dsst`](https://github.com/Siderust/apside/blob/main/src/mean/dsst.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/dsst.rs) |
+| Secular J₂ sensitivities | [`sensitivity`](https://github.com/Siderust/apside/blob/main/src/mean/sensitivity.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/sensitivity.rs) |
 
 ### Maneuvers and attitude
 
@@ -130,13 +130,29 @@ Principia attitude at the same epoch. ICRS and ICRF are built in. Implement
 
 | Model or operation | Contract | Executable example |
 | --- | --- | --- |
-| Local directions | [`maneuver`](https://github.com/Siderust/apside/blob/main/src/maneuver.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/maneuver.rs) |
-| Triggered impulses | [`impulsive`](https://github.com/Siderust/apside/blob/main/src/impulsive.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/impulsive.rs) |
-| Finite burns | [`finite`](https://github.com/Siderust/apside/blob/main/src/finite.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/finite.rs) |
-| Maneuver sequences | [`sequence`](https://github.com/Siderust/apside/blob/main/src/sequence.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/sequence.rs) |
-| Attitude laws | [`alignment`](https://github.com/Siderust/apside/blob/main/src/alignment.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/alignment.rs) |
-| Switches and slews | [`switching`](https://github.com/Siderust/apside/blob/main/src/switching.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/switching.rs) |
-| Execution uncertainty | [`uncertainty`](https://github.com/Siderust/apside/blob/main/src/uncertainty.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/uncertainty.rs) |
+| Local directions | [`maneuver`](https://github.com/Siderust/apside/blob/main/src/maneuvers/maneuver.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/maneuver.rs) |
+| Triggered impulses | [`impulsive`](https://github.com/Siderust/apside/blob/main/src/maneuvers/impulsive.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/impulsive.rs) |
+| Finite burns | [`finite`](https://github.com/Siderust/apside/blob/main/src/maneuvers/finite.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/finite.rs) |
+| Maneuver sequences | [`sequence`](https://github.com/Siderust/apside/blob/main/src/maneuvers/sequence.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/sequence.rs) |
+| Attitude laws | [`alignment`](https://github.com/Siderust/apside/blob/main/src/maneuvers/alignment.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/alignment.rs) |
+| Switches and slews | [`switching`](https://github.com/Siderust/apside/blob/main/src/maneuvers/switching.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/switching.rs) |
+| Execution uncertainty | [`uncertainty`](https://github.com/Siderust/apside/blob/main/src/maneuvers/uncertainty.rs) | [Run test](https://github.com/Siderust/apside/blob/main/tests/uncertainty.rs) |
+
+### Source layout
+
+Public module paths stay at the crate root (`apside::anomaly`, `apside::zonal`,
+`apside::maneuver`, and the rest). The sources live in domain folders:
+
+| Folder | Contents |
+| --- | --- |
+| [`src/kepler`](https://github.com/Siderust/apside/tree/main/src/kepler) | Anomalies, eccentricity and two-body propagation |
+| [`src/orbit`](https://github.com/Siderust/apside/tree/main/src/orbit) | Cartesian state, classical and equinoctial elements, transfers |
+| [`src/lambert`](https://github.com/Siderust/apside/tree/main/src/lambert) | Typed Lambert solver and Izzo kernel |
+| [`src/mean`](https://github.com/Siderust/apside/tree/main/src/mean) | Averaging, DSST models and mean-state propagation |
+| [`src/maneuvers`](https://github.com/Siderust/apside/tree/main/src/maneuvers) | Impulses, finite burns, sequences and attitude |
+
+Keplerian conversions use Affn vectors and Qtty units. The Lambert and Gaussian
+adapters keep a local scalar kernel after the typed boundary.
 
 ## Contributing
 

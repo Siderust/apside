@@ -56,7 +56,7 @@ where
         }
         let b = (self.provider)(x.epoch).map_err(|_| Error::Context)?;
         let [k, h] = x.elements.eccentricity();
-        let dist = crate::vec3::norm(b.position.as_array().map(|u| u.value()));
+        let dist = b.position.distance().value();
         if b.epoch != x.epoch
             || !dist.is_finite()
             || dist <= x.elements.semi_major_axis().value() * (1. + (k * k + h * h).sqrt())

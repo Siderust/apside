@@ -16,7 +16,6 @@ use crate::{
     equinoctial::{basis, Equinoctial, MeanLongitude},
     perturbation::{Correction, Error, Identity, Model},
     variation::{AngularRate, Rates},
-    vec3::{cross, dot, norm, scale, sub},
 };
 use affn::centers::ReferenceCenter;
 use alloc::{format, string::String};
@@ -245,4 +244,38 @@ impl<S: ContinuousScale, C: ReferenceCenter<Params = ()>, F: InertialFrame, A: F
     fn short_period(&self, x: &Orbit<S, C, F>, l: Radians) -> Result<Correction, Error> {
         correction(self.project(x, Some(l))?)
     }
+}
+
+/// Dot product in the Gaussian variational kernel after typed extraction.
+#[inline]
+fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
+    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+}
+
+/// Cross product in the Gaussian variational kernel.
+#[inline]
+fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
+    [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    ]
+}
+
+/// Euclidean norm in the Gaussian variational kernel.
+#[inline]
+fn norm(a: [f64; 3]) -> f64 {
+    dot(a, a).sqrt()
+}
+
+/// Scalar multiplication in the Gaussian variational kernel.
+#[inline]
+fn scale(a: [f64; 3], s: f64) -> [f64; 3] {
+    [a[0] * s, a[1] * s, a[2] * s]
+}
+
+/// Difference of two arrays in the Gaussian variational kernel.
+#[inline]
+fn sub(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
+    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 }
