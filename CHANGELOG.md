@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2027-01-01
+### BREAKING CHANGE
+- use principia 0.9 and tempoch 0.13 for the types that
+appear in this crate's public API.
+- use affn 0.14 for the affn types that appear in this
+crate's public API.
+
 ## [0.6.0] - 2026-12-27
 ### BREAKING CHANGE
 - Use KeplerianElements<C, F> and try_to_cartesian(mu).

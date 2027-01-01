@@ -27,7 +27,7 @@ dependencies = [
 
 [[package]]
 name = "apside"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "affn",
  "qtty",
