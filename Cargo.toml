@@ -22,11 +22,11 @@ serde = ["dep:serde", "alloc", "affn/serde"]
 maneuvers = ["alloc", "dep:principia", "dep:tempoch-core"]
 
 [dependencies]
-tempoch-core = { version = "0.12.1", default-features = false, features = ["alloc"], optional = true }
-affn = { version = "0.13", default-features = false, features = ["astro"] }
+tempoch-core = { version = "0.13.0", default-features = false, features = ["alloc"], optional = true }
+affn = { version = "0.14", default-features = false, features = ["astro"] }
 # Enable the orbital dynamics aliases in Affn's qtty re-export.
 qtty = { version = "0.10", default-features = false, features = ["satellite"] }
-principia = { version = "0.8.0", default-features = false, features = ["astro", "alloc"], optional = true }
+principia = { version = "0.9.0", default-features = false, features = ["astro", "alloc"], optional = true }
 thiserror = { version = "2", default-features = false }
 serde = { version = "1.0", default-features = false, features = ["derive", "alloc"], optional = true }
 sinum = { version = "0.5.1", default-features = false, features = ["nonlinear", "ode"], optional = true }
@@ -36,7 +36,7 @@ sinum = { version = "0.5.1", default-features = false, features = ["nonlinear", 
 proptest = { version = "1.4", default-features = false, features = ["alloc", "no_std"] }
 
 # Verify epoch and geometry identity across the numerical state boundary.
-principia = { version = "0.8.0", default-features = false, features = ["astro", "alloc"] }
+principia = { version = "0.9.0", default-features = false, features = ["astro", "alloc"] }
 
 [[example]]
 name = "06_transfer_search"
