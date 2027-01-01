@@ -4,35 +4,14 @@ version = 4
 
 [[package]]
 name = "affn"
-version = "0.13.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f0834d0f1486e0dc118fe0703b772f472d6ab57d99749c6b7dbbca39f1497a21"
-dependencies = [
- "affn-derive 0.13.0",
- "qtty",
-]
-
-[[package]]
-name = "affn"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e717b59c61becc429876d5f4d1d8d52b64e5270c8cce5798579e30a8f8bcca53"
 dependencies = [
- "affn-derive 0.14.0",
+ "affn-derive",
  "faer",
  "qtty",
  "serde",
-]
-
-[[package]]
-name = "affn-derive"
-version = "0.13.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "59d3f651488657c7d159639cef349c9a2261765c7d430dceed6fe6ffe4791fe3"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
 ]
 
 [[package]]
@@ -65,7 +44,7 @@ checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 name = "apside"
 version = "0.6.0"
 dependencies = [
- "affn 0.14.0",
+ "affn",
  "principia",
  "proptest",
  "qtty",
@@ -732,11 +711,11 @@ checksum = "57c0d7b74b563b49d38dae00a0c37d4d6de9b432382b2892f0574ddcae73fd0a"
 
 [[package]]
 name = "principia"
-version = "0.8.0"
+version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d36396d9176d736ff4e678e3763a5db848c68ca5d077d2b016559fb554a4eae4"
+checksum = "c8741dbbee18f993735e2874c41c7bacc3fac47f21fb1fc7cd568440b18375da"
 dependencies = [
- "affn 0.13.0",
+ "affn",
  "qtty",
  "sinum",
  "tempoch-core",
@@ -1128,11 +1107,11 @@ dependencies = [
 
 [[package]]
 name = "tempoch-core"
-version = "0.12.1"
+version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "32e0ca72d2c8a97e97aa0f93a1b147489f0154cdfd45388d288fff3726d3ef2f"
+checksum = "85dae445fc401daa491eeca8fd4f5c2da97c5525826bb6372097ed8b67d173f8"
 dependencies = [
- "affn 0.13.0",
+ "affn",
  "chrono",
  "siderust-archive",
 ]
